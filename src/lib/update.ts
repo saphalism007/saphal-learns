@@ -252,7 +252,18 @@ export function registerServiceWorker() {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (reloading || !hadController) return;
       reloading = true;
-      void saveNow().finally(() => window.location.reload());
+      // A new worker took over. Reload into the new version, but not in the
+      // middle of typing: wait until the field or sheet is closed.
+      const go = () => {
+        if (isBusy()) {
+          set({ waitingForIdle: true });
+          window.setTimeout(go, 2000);
+          return;
+        }
+        set({ applying: true, waitingForIdle: false });
+        void saveNow().finally(() => window.location.reload());
+      };
+      go();
     });
   });
 }

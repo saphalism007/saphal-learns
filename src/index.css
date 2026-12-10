@@ -65,15 +65,17 @@ a { color: inherit; }
   .card-pad { @apply p-4 sm:p-5; }
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 min-h-[44px] text-[15px] font-medium
-      border border-line bg-surface text-ink transition-colors select-none whitespace-nowrap;
+      border border-line bg-surface text-ink transition-colors select-none py-2 text-center leading-snug;
+    max-width: 100%;
   }
+  .btn > svg { flex-shrink: 0; }
   .btn:hover { background: rgb(var(--raised)); }
   .btn:active { transform: translateY(1px); }
   .btn:disabled { @apply opacity-50 pointer-events-none; }
   .btn-primary { @apply bg-brand text-brand-ink border-transparent; }
   .btn-primary:hover { background: rgb(var(--brand) / 0.9); }
   .btn-ghost { @apply bg-transparent border-transparent; }
-  .btn-sm { @apply min-h-[36px] px-3 text-sm rounded-lg; }
+  .btn-sm { @apply min-h-[36px] px-3 py-1.5 text-sm rounded-lg; }
   .btn-danger { color: rgb(var(--bad)); }
   .input {
     @apply w-full rounded-xl border border-line bg-surface px-3 min-h-[44px] text-[16px] text-ink placeholder:text-faint;
@@ -132,6 +134,22 @@ a { color: inherit; }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Scroll bars. The page itself uses the app's own scroll rail (drag it, or
+   tap the track), so the browser's bar on the page is hidden. Lists, tables
+   and sheets that scroll inside the page keep a thin, visible bar. */
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--faint) / 0.55) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: rgb(var(--faint) / 0.5); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-track { background: transparent; }
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+/* The search bar draws its own clear button. */
+input[type='search'] { -webkit-appearance: none; appearance: none; }
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.scroll-rail { top: calc(var(--topbar-h, 56px) + 8px); bottom: calc(var(--bottomnav-h, 0px) + 12px); }
 
 @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .fade-in { animation: fade-in 160ms ease-out both; }

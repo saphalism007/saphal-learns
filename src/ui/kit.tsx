@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import * as L from 'lucide-react';
 import type { Verification } from '../types';
-import { back } from '../lib/router';
+import { setParent, useRoute } from '../lib/router';
 import { renderMarkdown } from '../lib/markdown';
 import { copyText } from '../lib/export';
 import { fmtDate } from '../lib/format';
@@ -27,13 +27,15 @@ export function Page({ children, wide = false }: { children: ReactNode; wide?: b
 }
 
 export function Header({ title, sub, eyebrow, backTo, actions }: { title: ReactNode; sub?: ReactNode; eyebrow?: ReactNode; backTo?: string; actions?: ReactNode }) {
+  // The Back button lives in the top bar of every screen; a Header only says
+  // which screen is its parent, for when the screen was opened directly.
+  const { path } = useRoute();
+  useEffect(() => {
+    setParent(path, backTo);
+    return () => setParent(path, undefined);
+  }, [path, backTo]);
   return (
     <header className="mb-6">
-      {backTo !== undefined && (
-        <button type="button" onClick={() => back(backTo)} className="btn btn-ghost btn-sm -ml-3 mb-2 text-muted">
-          <Icon name="ArrowLeft" size={16} /> Back
-        </button>
-      )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           {eyebrow && <div className="eyebrow mb-1">{eyebrow}</div>}
@@ -425,13 +427,13 @@ export function SearchBox({ value, onChange, placeholder = 'Search', className =
 export function Tile({ to, icon, title, desc, meta }: { to: string; icon: string; title: string; desc?: string; meta?: ReactNode }) {
   return (
     <a href={`#${to}`} className="card card-pad group flex items-start gap-3 transition-colors hover:bg-raised">
-      <div className="rounded-xl bg-brand-soft p-2.5 text-brand">
+      <div className="shrink-0 rounded-xl bg-brand-soft p-2.5 text-brand">
         <Icon name={icon} size={20} />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <div className="h3">{title}</div>
-          <Icon name="ChevronRight" size={16} className="text-faint transition-transform group-hover:translate-x-0.5" />
+          <div className="h3 min-w-0 break-words [hyphens:auto]">{title}</div>
+          <Icon name="ChevronRight" size={16} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5" />
         </div>
         {desc && <p className="mt-0.5 text-sm text-muted">{desc}</p>}
         {meta && <div className="mt-2">{meta}</div>}

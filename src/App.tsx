@@ -1,8 +1,9 @@
-import { Component, lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import { useRoute, go } from './lib/router';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { useRoute, back, wentBack, savedScroll } from './lib/router';
 import { useStore } from './lib/store';
 import { MAIN_NAV, MOBILE_NAV, PAGES, groupForPath, pageByPath, type Group } from './lib/nav';
 import { Icon, Sheet, Toaster } from './ui/kit';
+import { SearchBox, ScrollRail, BackToTop, ProgressLine, FOCUS_SEARCH } from './ui/shell';
 import { useUpdate, updateNow, versionLabel } from './lib/update';
 import { notifyDue } from './lib/notify';
 import { getState } from './lib/store';
@@ -121,10 +122,6 @@ function Sidebar({ path }: { path: string }) {
           <div className="text-[11px] text-faint">Learn. Connect. Earn. Scale.</div>
         </div>
       </a>
-      <button type="button" onClick={() => go('/search')} className="mx-3 mb-3 flex items-center gap-2 rounded-xl border border-line bg-raised px-3 py-2 text-sm text-faint hover:text-ink">
-        <Icon name="Search" size={16} /> Search
-        <span className="ml-auto rounded border border-line px-1.5 text-[11px]">⌘K</span>
-      </button>
       <nav className="flex-1 overflow-y-auto px-3 pb-4" aria-label="Main">
         <a href="#/today" className={`mb-2 flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-medium ${path === '/today' ? 'bg-amber-soft text-amber' : 'text-ink hover:bg-raised'}`}>
           <Icon name="ListChecks" size={18} /> Today
@@ -155,32 +152,113 @@ function Sidebar({ path }: { path: string }) {
   );
 }
 
-function MobileTop({ path, onMenu }: { path: string; onMenu: () => void }) {
+/** Sets a CSS variable to an element's height, so fixed pieces sit clear of it. */
+function useHeightVar(name: string) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty(name, `${el.offsetHeight}px`);
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    set();
+    return () => ro.disconnect();
+  }, [name]);
+  return ref;
+}
+
+/** True at the width where the sidebar shows (Tailwind's lg). */
+function useWide() {
+  const q = '(min-width: 1024px)';
+  const [wide, setWide] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
+
+/*
+  The bar at the top of every screen, on every device: Back (or the logo on
+  Home), the screen's name, the search bar and, on phones, the menu. On
+  phones the search row slides away while you scroll down and returns as soon
+  as you scroll up.
+*/
+function TopBar({ path, onMenu }: { path: string; onMenu: () => void }) {
   const page = pageByPath[path];
-  const title = page?.title ?? groupForPath(path);
+  const title = path === '/' ? 'Saphal Learns' : page?.title ?? groupForPath(path);
+  const ref = useHeightVar('--topbar-h');
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    // Tucking the row changes the page height, which itself moves the
+    // scroll position a little. Ignore scroll for a moment after each change
+    // and need a clear movement before the next, so the bar never jiggles.
+    let last = window.scrollY;
+    let run = 0;
+    let quietUntil = 0;
+    // Each screen starts with the search row showing.
+    let state = false;
+    setTucked(false);
+    const change = (next: boolean) => {
+      if (next === state) return;
+      state = next;
+      quietUntil = performance.now() + 400;
+      run = 0;
+      setTucked(next);
+    };
+    const onScroll = () => {
+      const y = window.scrollY;
+      const d = y - last;
+      last = y;
+      if (performance.now() < quietUntil) return;
+      const searching = document.activeElement?.getAttribute('type') === 'search';
+      if (searching || y < 80) return change(false);
+      run = Math.sign(d) === Math.sign(run) ? run + d : d;
+      if (run > 30) change(true);
+      else if (run < -60) change(false);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [path]);
+  const onSearch = path === '/search';
+  const wide = useWide();
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur safe-top lg:hidden">
-      <div className="flex h-12 items-center gap-2 px-3">
-        <a href="#/" className="flex items-center gap-2" aria-label="Home">
-          <Logo size={26} />
-        </a>
-        <div className="min-w-0 flex-1 truncate text-[15px] font-semibold">{path === '/' ? 'Saphal Learns' : title}</div>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => go('/search')} aria-label="Search">
-          <Icon name="Search" />
-        </button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onMenu} aria-label="All sections">
-          <Icon name="Menu" />
+    <header ref={ref} className="no-print sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur safe-top">
+      <div className="flex h-12 items-center gap-1 px-2 sm:px-4 lg:h-14 lg:gap-3 lg:px-8">
+        {path === '/' ? (
+          <a href="#/" className="flex shrink-0 items-center px-1 lg:hidden" aria-label="Home">
+            <Logo size={26} />
+          </a>
+        ) : (
+          <button type="button" onClick={() => back()} className="btn btn-ghost btn-sm -ml-1 shrink-0 gap-1 px-2 text-brand" aria-label="Back">
+            <Icon name="ChevronLeft" size={20} />
+            <span>Back</span>
+          </button>
+        )}
+        <div className="min-w-0 flex-1 truncate text-center text-[15px] font-semibold lg:flex-none lg:text-left lg:text-[14px] lg:font-medium lg:text-muted">{title}</div>
+        {!onSearch && wide && <SearchBox className="ml-auto w-[420px]" />}
+        <button type="button" className="btn btn-ghost btn-sm shrink-0 px-2 lg:hidden" onClick={onMenu} aria-label="All sections">
+          <Icon name="Menu" size={20} />
         </button>
       </div>
+      {!onSearch && !wide && (
+        <div className={`px-3 transition-[max-height,opacity,padding] duration-200 sm:px-4 lg:hidden ${tucked ? 'max-h-0 overflow-hidden pb-0 opacity-0' : 'max-h-16 pb-2.5 opacity-100'}`}>
+          <SearchBox />
+        </div>
+      )}
+      <ProgressLine />
     </header>
   );
 }
 
 function BottomNav({ path, onMore }: { path: string; onMore: () => void }) {
+  const ref = useHeightVar('--bottomnav-h');
   const items = MOBILE_NAV.map((p) => ({ path: p, ...(p === '/today' ? { label: 'Today', icon: 'ListChecks' } : { label: MAIN_NAV.find((n) => n.path === p)?.label ?? '', icon: MAIN_NAV.find((n) => n.path === p)?.icon ?? 'Circle' }) }));
   const g = groupForPath(path);
   return (
-    <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur safe-bottom lg:hidden" aria-label="Main">
+    <nav ref={ref} className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur safe-bottom lg:hidden" aria-label="Main">
       <div className="mx-auto flex max-w-xl">
         {items.map((it) => {
           const active = it.path === '/today' ? path === '/today' : it.path === '/' ? path === '/' : g === MAIN_NAV.find((n) => n.path === it.path)?.group;
@@ -306,18 +384,43 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // Back returns to where you were on that screen; anything else starts at the top.
+    let stop = () => {};
+    if (wentBack) {
+      // The screen may still be loading: keep placing it as it grows, for
+      // a moment, unless you start scrolling yourself.
+      const target = savedScroll(path);
+      // Keep it placed while the screen settles (fonts, lazy parts).
+      const place = () => window.scrollTo(0, target);
+      const ro = new ResizeObserver(place);
+      const timer = window.setTimeout(() => stop(), 1500);
+      const mine = () => stop();
+      stop = () => {
+        ro.disconnect();
+        window.clearTimeout(timer);
+        for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.removeEventListener(ev, mine);
+      };
+      for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(ev, mine, { passive: true });
+      ro.observe(document.body);
+      place();
+    } else window.scrollTo(0, 0);
     setMore(false);
     const page = pageByPath[path];
     document.title = page && path !== '/' ? `${page.title} · Saphal Learns` : 'Saphal Learns';
+    return () => stop();
   }, [path]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      const el = document.activeElement as HTMLElement | null;
+      const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+      if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
         e.preventDefault();
-        go('/search');
+        if (window.location.hash.startsWith('#/search')) document.querySelector<HTMLInputElement>('main input')?.focus();
+        else window.dispatchEvent(new Event(FOCUS_SEARCH));
       }
+      // Alt and the left arrow go back, as in a browser.
+      if (e.altKey && e.key === 'ArrowLeft' && !typing) back();
     };
     window.addEventListener('keydown', onKey);
     void notifyDue(getState());
@@ -346,13 +449,15 @@ export default function App() {
       <Sidebar path={path} />
       <div className="flex min-w-0 flex-1 flex-col">
         <UpdateBar />
-        <MobileTop path={path} onMenu={() => setMore(true)} />
+        <TopBar path={path} onMenu={() => setMore(true)} />
         <main className="flex-1 pb-24 lg:pb-8" id="main">
           <ScreenBoundary key={path}>
             <Suspense fallback={<Loading />}>{View ? <View parts={parts} query={query} /> : <NotFound />}</Suspense>
           </ScreenBoundary>
         </main>
       </div>
+      <ScrollRail />
+      <BackToTop />
       <BottomNav path={path} onMore={() => setMore(true)} />
       <MoreSheet open={more} onClose={() => setMore(false)} />
       <Toaster />

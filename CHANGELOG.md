@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 (11 December 2026)
+
+- Back button in the top bar of every screen (except Home), on every device. It returns to the screen you came from, at the place you left it. A screen opened from a link goes up to its parent and never out of the app. Alt and the left arrow also go back.
+- Search bar in the top bar of every screen: results appear as you type, across lessons, templates, services, markets, resources and your own leads, contacts and opportunities, with matches highlighted, filters by kind, arrow keys and Enter, recent searches, and a link to all results. Cmd K, Ctrl K or the slash key jump to it. On phones the search row slides away while you scroll down and returns when you scroll up.
+- Scroll bar on every screen: drag the handle to move through a long screen, or tap the track to jump; while dragging, a label shows the section you are in. A thin progress line under the top bar and a back to top button. Lists and tables that scroll inside a screen keep a thin visible bar.
+- Fixed: long button labels (such as Resume on the Academy screen) ran off the side of the phone screen. Buttons now wrap or shorten with an ellipsis, and tile titles wrap. A new check opens every screen at five device sizes and fails if anything runs off the screen or out of its card.
+- Fixed: a phone holding a copy of version 1.1.1 or earlier kept showing the setup questions, because that copy never replaced itself. The new version now takes over as soon as it has downloaded, and setup is saved as done so no copy asks again.
+
 ## 1.3.0 (10 December 2026)
 
 - No setup questions: the app opens straight to Home on every device, with your details, time, skills and targets built in. The welcome setup now appears only when you choose Run the welcome setup again in Settings, Profile.

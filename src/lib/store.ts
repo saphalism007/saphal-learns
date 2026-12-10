@@ -112,6 +112,9 @@ export function migrate(raw: unknown): State {
     if (profile.yearsExperience === 5) profile.yearsExperience = OWNER.yearsExperience;
     if (profile.staff === 2) profile.staff = OWNER.staff;
   }
+  // The app never asks setup questions. Marking the profile as set up also
+  // stops an older copy of the app, still held by a phone, from asking.
+  profile.onboarded = true;
   return {
     ...base,
     ...r,
@@ -182,6 +185,9 @@ export async function loadState(): Promise<State> {
     }
   }
   loaded = true;
+  // Write the migrated data straight back, so the saved copy is current even
+  // if an older version of the app opens it later.
+  void saveNow();
   // Ask the browser not to evict our data under storage pressure.
   try {
     void navigator.storage?.persist?.();

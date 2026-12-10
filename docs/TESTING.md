@@ -1,6 +1,6 @@
 # Testing report
 
-Version 1.2.2, 10 December 2026.
+Version 1.4.0, 11 December 2026.
 
 No testing was done on physical devices. Everything below ran on the development Mac. Device checks emulate screen size, pixel density and touch; they do not reproduce each device's own browser exactly.
 
@@ -13,7 +13,7 @@ No testing was done on physical devices. Everything below ran on the development
 | House style | `npm run check` | Pass |
 | Internal links (lessons, tracks, templates, intelligence ids) | `npm run links` | Pass |
 | Production build | `npm run build` | Pass |
-| Browser tests (Playwright) | `npm run e2e` | 50 of 50 pass (details below) |
+| Browser tests (Playwright) | `npm run e2e` | 80 of 80 pass (details below) |
 | Version tally | `npm run tally` | Matched (details below) |
 | Live site check | `npm run e2e:live` | Pass in Chrome and WebKit (details below) |
 
@@ -36,8 +36,13 @@ Six tests run in five projects: WebKit (the engine inside Safari) at iPhone 18 P
 | A newer build on the server installs at once, only once, and keeps a just saved lead | Pass |
 | An update waits while you type, keeps the text, then installs when you stop | Pass |
 | Setup screens (from Settings): date field inside its card, equal skill rows, every chosen service visible | Pass |
+| Every screen (all pages, every track, a lesson from each track, every market, lab and journey) fits: nothing runs off the screen or out of its card | Pass |
+| Back is in the top bar of every screen except Home | Pass |
+| Back returns to the previous screen at the place you left it; a screen opened from a link goes up to its parent, never out of the app | Pass |
+| Search bar: instant results, filter by kind, arrow keys and Enter, recent searches, Escape | Pass |
+| Scroll bar: drag to the bottom, tap the track to jump, Top returns (30 of 30 repeated runs) | Pass |
 
-Result: 50 passed, 0 failed.
+Result: 80 passed, 0 failed (5 live site checks skipped; they run with `npm run e2e:live`).
 
 ## Live site
 
@@ -49,6 +54,12 @@ Result: 50 passed, 0 failed.
 ## The owner's iPhone
 
 On 10 December 2026 the owner sent screenshots of the five setup screens on an iPhone (installed app, version 1.2.1 or earlier). They showed three problems, fixed in 1.2.2: the start date field ran past its card, skill rows wrapped unevenly, and two chosen services were hidden. The iOS Simulator could not be used to check the fix because full Xcode is not installed on this Mac, so the date field fix was checked in WebKit at iPhone size only and needs a look on the phone.
+
+## Upgrading an old copy on a phone
+
+The owner's phone still showed the setup questions after 1.3.0 was live: Safari was running a copy stored by version 1.1.1 or earlier, which opens from its own store and never replaces itself. From 1.4.0 a new service worker takes over as soon as it has downloaded, and the old copy reloads into the new version.
+
+Checked on this Mac with real old builds served like GitHub Pages (Chrome, service worker in control): a copy of 1.1.1 (b7e414e) and a copy of 1.2.2 (c59a14a), each showing the setup questions, were reopened after the server switched to the new build. Both ended on Home with no questions and the setup flag saved, and a further reopen went straight in. From 1.2.2 this took under a second; from 1.1.1 it took longer in the test, because that version first opens its stored page and only then sees the new worker.
 
 ## Version tally and automatic update on the live site
 

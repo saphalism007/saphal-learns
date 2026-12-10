@@ -87,6 +87,10 @@ No item was tested on a physical device. Browser tests emulate each device's scr
 | Saphal Mentor without paid AI | Implemented and tested |
 | Optional Claude answers with your own key, default model Claude Opus 5.5 | Implemented; not tested against the live API (no key used) |
 | Global search with filters and recent searches | Implemented |
+| Search bar in the top bar of every screen: instant results, filters by kind, keyboard, highlights | Implemented and tested |
+| Back button on every screen, returning to where you were; parent screen when opened from a link | Implemented and tested |
+| Scroll bar on every screen: drag, tap to jump, section label while dragging, progress line, back to top | Implemented and tested |
+| Every screen fits phones, iPad and Mac: automated check of every screen at five sizes | Implemented and tested |
 | Resource library with costs and relevance | Implemented |
 | Settings: profile, Asia/Kathmandu time, USD and NPR, NRB rate fetch | Implemented |
 | Backup and restore (JSON), merge sync, CSV and Excel export, erase with backup | Implemented and tested (merge) |

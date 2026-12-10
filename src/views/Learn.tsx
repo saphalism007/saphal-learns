@@ -23,13 +23,13 @@ function Academy() {
       <Header title="Academy" sub="Fifteen tracks that teach international business from zero, written for a qualified accountant. Each lesson ends with something to do." actions={<A to="/notebook" className="btn btn-sm"><Icon name="Bookmark" size={15} /> Notebook</A>} />
       <Card className="mb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <div className="text-sm text-muted">Overall progress</div>
             <div className="text-xl font-semibold tabular-nums">{total} of {LESSONS.length} lessons</div>
           </div>
           {resume && (
-            <A to={`/lesson/${resume.id}`} className="btn btn-primary btn-sm">
-              <Icon name="Play" size={15} /> Resume: {resume.title}
+            <A to={`/lesson/${resume.id}`} className="btn btn-primary btn-sm w-full justify-start sm:w-auto">
+              <Icon name="Play" size={15} /> <span className="min-w-0 truncate">Resume: {resume.title}</span>
             </A>
           )}
         </div>
