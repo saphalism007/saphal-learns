@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.2 (10 December 2026)
+
+- Offline: the service worker now stores every screen while it installs, so the app works offline right after the first visit. Found by the live site test.
+- Cache lookups ignore the Vary header GitHub Pages sends.
+- Added the live site check (`npm run e2e:live`).
+
+## 1.0.1 (10 December 2026)
+
+- First attempt at the offline cache matching fix.
+
 ## 1.0.0 (10 December 2026)
 
 First release.

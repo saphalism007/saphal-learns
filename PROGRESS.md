@@ -1,6 +1,6 @@
 # Saphal Learns: development status
 
-Last updated 10 December 2026. Version 1.0.0.
+Last updated 10 December 2026. Version 1.0.2, live at https://saphalism007.github.io/saphal-learns/
 
 ## State
 

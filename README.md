@@ -57,7 +57,8 @@ Opens on http://localhost:5174. Other commands:
 | `npm test` | Unit tests (Vitest) |
 | `npm run check` | House style gate: no em dashes, emoji or filler words, one icon set, no purple |
 | `npm run links` | Internal link check (`-- --external` also requests every outside link) |
-| `npm run e2e` | Browser tests in WebKit and Chromium at phone, tablet and laptop sizes |
+| `npm run e2e` | Browser tests in WebKit and Google Chrome at phone, tablet and laptop sizes |
+| `npm run e2e:live` | Checks the deployed site, including offline use |
 | `npm run deploy` | Style check, tests, build, then publish to the `gh-pages` branch |
 
 ## Documentation

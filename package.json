@@ -1,7 +1,7 @@
 {
   "name": "saphal-learns",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.2",
   "type": "module",
   "description": "Saphal Learns: Learn. Connect. Earn. Scale. The international practice development system for Saphal & Associates, Chartered Accountants.",
   "scripts": {
@@ -14,7 +14,8 @@
     "icons": "node scripts/make-icons.mjs",
     "deploy": "npm run check && npm test && npm run build && node scripts/deploy.mjs",
     "links": "node scripts/check-links.mjs",
-    "e2e": "npm run build && playwright test"
+    "e2e": "npm run build && playwright test",
+    "e2e:live": "LIVE=1 playwright test e2e/live.spec.ts --project 'MacBook Pro 14 size (Chromium)' --project 'iPhone 18 Pro Max size (WebKit)'"
   },
   "engines": {
     "node": ">=22"
