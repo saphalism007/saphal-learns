@@ -37,7 +37,7 @@ if (bad.size) {
 }
 
 if (process.argv.includes('--external')) {
-  const urls = [...new Set([...all.matchAll(/https:\/\/[^\s'"`)<>\]]+/g)].map((m) => m[0].replace(/[.,;]$/, '')))]
+  const urls = [...new Set([...all.matchAll(/https:\/\/[^\s'"`)<>\]\\]+/g)].map((m) => m[0].replace(/[.,;]$/, '')))]
     .filter((u) => !/\$\{|encodeURIComponent|api\.anthropic|nrb\.org\.np\/api/.test(u));
   console.log(`Checking ${urls.length} external links...`);
   const failed = [];

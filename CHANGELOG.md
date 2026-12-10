@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 (10 December 2026)
+
+- Calendar file: semicolons escaped, long lines folded to the standard's 75 byte limit, and weekly and monthly routines start on a day that matches their repeat rule.
+- Links: Upwork's retired trust and safety page replaced with its current help articles; moved Upwork and Toptal pages updated.
+- Tests for the calendar file and Obsidian links (22 unit tests).
+
 ## 1.1.0 (10 December 2026)
 
 - Your professional details are now built into the app (src/content/owner.ts): name, title, firm, qualifications, city, experience, staff, email, website, LinkedIn, phone, languages and a short professional summary, taken from your entries, casaphalmaharjan.com.np and Saphal Hub's firm settings.

@@ -1,6 +1,6 @@
 # Testing report
 
-Version 1.0.2, 10 December 2026.
+Version 1.1.1, 10 December 2026.
 
 No testing was done on physical devices. Everything below ran on the development Mac. Device checks emulate screen size, pixel density and touch; they do not reproduce each device's own browser exactly.
 
@@ -9,14 +9,14 @@ No testing was done on physical devices. Everything below ran on the development
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript, strict | `npm run typecheck` | Pass, no errors |
-| Unit tests | `npm test` | 19 of 19 pass |
+| Unit tests | `npm test` | 22 of 22 pass |
 | House style | `npm run check` | Pass |
 | Internal links (lessons, tracks, templates, intelligence ids) | `npm run links` | Pass |
 | Production build | `npm run build` | Pass |
 | Browser tests (Playwright) | `npm run e2e` | 30 of 30 pass (details below) |
 | Live site check | `npm run e2e:live` | Pass in Chrome and WebKit (details below) |
 
-Unit tests cover: day counting and the 7 stages; fitting the plan to the chosen time; follow-ups first; tasks ahead when time allows; routine keys (day, Sunday week, month); plan integrity; pricing floor and target; simulator; clients needed for a target; opportunity evaluator risk rule; job post analyzer on a risky and a good post; capacity; idea score; currency conversion; ledger totals; the USD 500 Dollar Card default; migration of old or partial data; two device merge (newest edit wins, deletions stick); all 10 practice datasets (deterministic, non empty); CSV quoting; HTML escaping and link safety; template token fill.
+Unit tests cover: day counting and the 7 stages; fitting the plan to the chosen time; follow-ups first; tasks ahead when time allows; routine keys (day, Sunday week, month); plan integrity; pricing floor and target; simulator; clients needed for a target; opportunity evaluator risk rule; job post analyzer on a risky and a good post; capacity; idea score; currency conversion; ledger totals; the USD 500 Dollar Card default; migration of old or partial data; two device merge (newest edit wins, deletions stick); all 10 practice datasets (deterministic, non empty); CSV quoting; HTML escaping and link safety; template token fill; built-in owner details (filled once, never overwriting typed values); calendar file (CRLF line ends, 75 byte line folding, escaped text, Kathmandu time zone, weekly and monthly routines starting on a matching day); Obsidian links (vault, folder, title and content survive encoding exactly).
 
 ## Browser tests (Playwright)
 
@@ -42,11 +42,13 @@ Result: 30 passed, 0 failed.
 
 ## External links
 
-`npm run links -- --external` requested 92 outside links. 66 answered normally. 26 need a look by hand:
+`npm run links -- --external` requests every outside link (94). The automated pass flags sites that refuse scripts, so the flagged ones were then rechecked on 10 December 2026, first with a browser identity and then by opening each in the app's built-in browser.
 
-- 22 returned 403 or 429 from Upwork, Fiverr, LinkedIn, Toptal, Guru, Etsy, Udemy, Payhip, We Work Remotely, ICO, CPA Canada and CA ANZ. These sites block automated requests; the pages open normally in a browser.
-- 2 Nepal government sites (ican.org.np, mof.gov.np) failed certificate checks in Node because their servers send an incomplete certificate chain. Browsers fill the gap and open them.
-- 2 were not real links (an input placeholder and a URL inside a sentence).
+- Working: every flagged Upwork, Fiverr, Udemy, Payhip, We Work Remotely, CPA Canada and LinkedIn page, and ican.org.np and mof.gov.np (their servers send an incomplete certificate chain, which browsers fill in).
+- Broken, fixed: Upwork's trust and safety page returned 404. Replaced with Upwork's help articles on trust and safety and on recognising scams.
+- Moved, updated: Upwork's hourly rates guide and Toptal's finance page now redirect to new addresses; the app links to the new ones.
+- Not checked: ico.org.uk (2 links), Chartered Accountants ANZ, Etsy and Guru answer automated browsers with a bot check, which was not bypassed. Open these by hand when you next use them.
+- The checker no longer reads a URL followed by an escaped line break as a link.
 
 ## Browser checks by hand (in-app Chromium browser)
 
@@ -68,12 +70,14 @@ Flows exercised: welcome setup skip; Today plan at each time option; job analyze
 4. Screens not opened before were unavailable offline. Fix: the build lists every file, and the app asks the service worker to cache them all after the first visit.
 5. The Markdown renderer allowed any link scheme in typed text. Fix: only http, https, mailto and in-app links are allowed, and quotes are escaped.
 6. Found on the live site (1.0.0): screens not yet opened could fail offline. The service worker stored the full file list only after the page asked it to, so a quick visit could leave most screens uncached. Fix (1.0.2): the service worker now stores every built file while it installs, before it takes over, and cache lookups ignore the Vary header that GitHub Pages adds.
+7. Calendar file (fixed in 1.1.1): semicolons in names were not escaped, long lines were not folded as the calendar standard requires, and weekly or monthly routines could start on a day their rule does not produce, which some calendars show as an extra event.
+8. A dead link: Upwork retired its trust and safety page (404). Replaced in 1.1.1.
 
 ## Not tested
 
 - Physical devices. WebKit in Playwright is close to Safari but is not Safari itself, and Chrome at phone size is not Chrome on a Samsung phone.
 - Installing to the Home Screen or Dock.
 - The optional Claude API answers (no API key was used).
-- Obsidian links opening the Obsidian app (they need a click on a device with Obsidian).
-- Calendar file import into Apple Calendar and Google Calendar.
+- Obsidian links opening the Obsidian app. The link format is unit tested and the home note each link opens exists in all three vaults.
+- Importing the calendar file into Apple Calendar and Google Calendar. The file itself is checked against the standard's structure rules by a unit test.
 - Push notifications while the app is closed (not supported by design).

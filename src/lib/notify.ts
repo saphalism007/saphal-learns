@@ -50,12 +50,45 @@ function icsDate(iso: string) {
 }
 
 function icsEscape(s: string) {
-  return s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 }
 
-/** Calendar file with follow-ups, invoice due dates and routines, each with a 9:00 alert. */
-export function downloadCalendar(s: State, hour = 9) {
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+/** RFC 5545 line folding: at most 75 bytes per line, continued with CRLF and a space. */
+export function icsFold(line: string): string {
+  const enc = new TextEncoder();
+  const out: string[] = [];
+  let cur = '';
+  let bytes = 0;
+  for (const ch of line) {
+    const n = enc.encode(ch).length;
+    const limit = out.length ? 74 : 75; // continuation lines start with a space
+    if (bytes + n > limit) {
+      out.push(cur);
+      cur = '';
+      bytes = 0;
+    }
+    cur += ch;
+    bytes += n;
+  }
+  out.push(cur);
+  return out.join('\r\n ');
+}
+
+/** First date after today that matches a routine's repeat rule. */
+function firstOccurrence(today: string, every: string, weekday = 0): string {
+  for (let i = 1; i <= 31; i++) {
+    const d = addDays(today, i);
+    const dt = new Date(`${d}T00:00:00Z`);
+    if (every === 'day') return d;
+    if (every === 'week' && dt.getUTCDay() === weekday) return d;
+    if (every === 'month' && dt.getUTCDate() === 1) return d;
+  }
+  return addDays(today, 1);
+}
+
+/** Calendar text with follow-ups, invoice due dates and routines, each with an alert at the chosen hour. */
+export function buildCalendar(s: State, today = todayISO(), hour = 9, now = new Date()): string {
+  const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const ev: string[] = [];
   const add = (uid: string, date: string, title: string, desc: string, rrule?: string) => {
     ev.push(
@@ -75,16 +108,18 @@ export function downloadCalendar(s: State, hour = 9) {
       'END:VEVENT',
     );
   };
-  const today = todayISO();
   for (const l of s.leads) if (l.followUpAt && l.followUpAt >= today && !['won', 'lost'].includes(l.stage)) add(`lead-${l.id}-${l.followUpAt}`, l.followUpAt, `Follow up: ${l.name}`, 'From Saphal Learns. Open the lead, send your follow-up yourself, then log it.');
   for (const c of s.contacts) if (c.followUpAt && c.followUpAt >= today) add(`contact-${c.id}-${c.followUpAt}`, c.followUpAt, `Reconnect: ${c.name}`, 'From Saphal Learns.');
   for (const i of s.invoices) if (i.dueAt && i.dueAt >= today && i.amount - i.received > 0) add(`inv-${i.id}`, i.dueAt, `Invoice due: ${i.client} ${i.number}`, 'Check receipt and record it in Saphal Learns.');
   const dayMap = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
   for (const r of ROUTINES) {
     const rule = r.every === 'day' ? 'FREQ=DAILY' : r.every === 'week' ? `FREQ=WEEKLY;BYDAY=${dayMap[r.weekday ?? 0]}` : 'FREQ=MONTHLY;BYMONTHDAY=1';
-    add(`routine-${r.id}`, addDays(today, 1), r.title, `${r.why} Open Saphal Learns, Today.`, rule);
+    add(`routine-${r.id}`, firstOccurrence(today, r.every, r.weekday ?? 0), r.title, `${r.why} Open Saphal Learns, Today.`, rule);
   }
   const tz = ['BEGIN:VTIMEZONE', 'TZID:Asia/Kathmandu', 'BEGIN:STANDARD', 'DTSTART:19860101T000000', 'TZOFFSETFROM:+0530', 'TZOFFSETTO:+0545', 'TZNAME:NPT', 'END:STANDARD', 'END:VTIMEZONE'];
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Saphal Learns//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Saphal Learns', ...tz, ...ev, 'END:VCALENDAR'].join('\r\n');
-  download(`saphal-learns-reminders-${today}.ics`, ics, 'text/calendar');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Saphal Learns//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Saphal Learns', ...tz, ...ev, 'END:VCALENDAR'].map(icsFold).join('\r\n') + '\r\n';
+}
+
+export function downloadCalendar(s: State, hour = 9) {
+  download(`saphal-learns-reminders-${todayISO()}.ics`, buildCalendar(s, todayISO(), hour), 'text/calendar');
 }

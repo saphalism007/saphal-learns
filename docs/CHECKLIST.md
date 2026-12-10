@@ -99,7 +99,7 @@ No item was tested on a physical device. Browser tests emulate each device's scr
 
 | Requirement | Status |
 | --- | --- |
-| Unit tests (Vitest) | Implemented: 19 tests |
+| Unit tests (Vitest) | Implemented: 22 tests |
 | Browser tests at device sizes (Playwright, WebKit and Chrome) | Implemented and tested: 30 of 30 pass |
 | Deployed to GitHub Pages (gh-pages branch) | Implemented and tested: live at https://saphalism007.github.io/saphal-learns/ |
 | README, install guide, maintenance, costs, limitations, testing report, this checklist | Implemented |

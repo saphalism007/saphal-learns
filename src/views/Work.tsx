@@ -17,7 +17,7 @@ const PLATFORMS = [
   { id: 'pph', name: 'PeoplePerHour', track: 'platforms', url: 'https://www.peopleperhour.com/', search: (q: string) => `https://www.peopleperhour.com/freelance-jobs?q=${encodeURIComponent(q)}`, note: 'UK heavy buyer base. Useful if the UK is a target.', fit: 'UK focus' },
   { id: 'guru', name: 'Guru', track: 'platforms', url: 'https://www.guru.com/', search: (q: string) => `https://www.guru.com/d/jobs/q/${encodeURIComponent(q)}/`, note: 'Smaller volume, lower competition.', fit: 'Secondary' },
   { id: 'contra', name: 'Contra', track: 'platforms', url: 'https://contra.com/', search: () => 'https://contra.com/', note: 'Commission free profiles; more design and tech, some finance.', fit: 'Portfolio presence' },
-  { id: 'toptal', name: 'Toptal', track: 'platforms', url: 'https://www.toptal.com/finance', search: () => 'https://www.toptal.com/finance', note: 'Screened finance experts network. Strict selection; apply once you have international experience.', fit: 'Later stage' },
+  { id: 'toptal', name: 'Toptal', track: 'platforms', url: 'https://www.toptal.com/management-consultants/finance', search: () => 'https://www.toptal.com/management-consultants/finance', note: 'Screened finance experts network. Strict selection; apply once you have international experience.', fit: 'Later stage' },
 ];
 
 function Hub() {

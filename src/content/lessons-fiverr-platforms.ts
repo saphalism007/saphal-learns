@@ -205,7 +205,7 @@ Focus: **LinkedIn plus Upwork** for the first 90 days, **Fiverr** as a second ch
       { label: 'PeoplePerHour', url: 'https://www.peopleperhour.com/' },
       { label: 'Guru', url: 'https://www.guru.com/' },
       { label: 'Contra', url: 'https://contra.com/' },
-      { label: 'Toptal finance experts', url: 'https://www.toptal.com/finance' },
+      { label: 'Toptal finance experts', url: 'https://www.toptal.com/management-consultants/finance' },
     ],
     checklist: ['I know which three channels I will focus on first'],
     next: 'p-remote-roles',

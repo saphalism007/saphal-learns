@@ -211,3 +211,48 @@ describe('built-in owner details', () => {
     expect(cleared.profile.phone).toBe('');
   });
 });
+
+describe('calendar export', () => {
+  it('writes a valid, folded calendar with escaped text and aligned routines', async () => {
+    const { buildCalendar } = await import('../src/lib/notify');
+    const s = defaultState();
+    s.leads = [{ ...(s.leads[0] ?? {}), id: 'l1', name: 'Fictional Firm; Ltd, Sydney', stage: 'contacted', followUpAt: '2026-12-12' } as State['leads'][number]];
+    const ics = buildCalendar(s, '2026-12-10', 9, new Date('2026-12-10T03:00:00Z'));
+    expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
+    expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
+    expect(ics.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/);
+    for (const line of ics.split('\r\n')) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
+    const unfolded = ics.replace(/\r\n /g, '');
+    expect(unfolded).toContain('SUMMARY:Follow up: Fictional Firm\\; Ltd\\, Sydney');
+    expect(unfolded).toContain('DTSTART;TZID=Asia/Kathmandu:20261212T090000');
+    expect(unfolded.match(/BEGIN:VEVENT/g)?.length).toBe(unfolded.match(/END:VEVENT/g)?.length);
+    // Every weekly or monthly routine starts on a day its rule produces.
+    const events = unfolded.split('BEGIN:VEVENT').slice(1);
+    const days = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+    for (const e of events) {
+      const rule = e.match(/RRULE:(.+)/)?.[1];
+      if (!rule) continue;
+      const [, y, m, d] = e.match(/DTSTART;TZID=Asia\/Kathmandu:(\d{4})(\d{2})(\d{2})/)!;
+      const date = new Date(Date.UTC(+y, +m - 1, +d));
+      const byday = rule.match(/BYDAY=(\w\w)/)?.[1];
+      if (byday) expect(days[date.getUTCDay()]).toBe(byday);
+      if (rule.includes('BYMONTHDAY=1')) expect(date.getUTCDate()).toBe(1);
+    }
+  });
+});
+
+describe('Obsidian links', () => {
+  it('encode vault, folder, title and content so Obsidian reads them back exactly', async () => {
+    const { obsidianNewUrl, obsidianOpenUrl } = await import('../src/lib/obsidian');
+    const content = '# Notes & ideas\n\nRate: USD 25+ per hour; 50% upfront?\nLink: https://example.com/a?b=c#d';
+    const url = obsidianNewUrl('Saphal Knowledge Universe', '2026-12-10 Lesson - Pricing', content);
+    expect(url.startsWith('obsidian://new?')).toBe(true);
+    expect(url).not.toContain('+');
+    expect(url).not.toMatch(/\s/);
+    const params = Object.fromEntries(url.slice('obsidian://new?'.length).split('&').map((kv) => kv.split('=').map(decodeURIComponent)));
+    expect(params.vault).toBe('Saphal Knowledge Universe');
+    expect(params.file).toBe('Saphal Learns/2026-12-10 Lesson - Pricing');
+    expect(params.content).toBe(content);
+    expect(obsidianOpenUrl('Saphal CA Intelligence')).toBe('obsidian://open?vault=Saphal%20CA%20Intelligence&file=Saphal%20Learns%2FSaphal%20Learns%20Home');
+  });
+});

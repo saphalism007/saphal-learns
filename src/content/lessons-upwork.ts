@@ -331,7 +331,10 @@ Search Upwork with these phrases and save each as a saved search so you can chec
 ## If something feels wrong
 
 Stop, do not click links, and report the job or message through Upwork's reporting tools. Record it in your notes so you recognise the pattern next time.`,
-    links: [{ label: 'Upwork Trust and Safety', url: 'https://www.upwork.com/trust-and-safety' }],
+    links: [
+      { label: 'Upwork Trust and Safety', url: 'https://support.upwork.com/hc/en-us/articles/25205969832083-Upwork-Trust-and-Safety' },
+      { label: 'Upwork: recognize red flags and avoid scams', url: 'https://support.upwork.com/hc/en-us/articles/35088484250003-Recognize-red-flags-and-avoid-scams' },
+    ],
     checklist: ['I will keep all communication on Upwork before a contract', 'I will never pay to start a job'],
     next: 'u-proposal',
   },

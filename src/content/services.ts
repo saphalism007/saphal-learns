@@ -37,7 +37,7 @@ export type Service = {
 const R = 'Indicative offshore ranges from public listings, Dec 2026. Verify before quoting.';
 
 export const RATE_NOTE = R;
-export const RATE_SOURCE = { label: 'Upwork hourly rates guide', url: 'https://www.upwork.com/guides/hourly-rates' };
+export const RATE_SOURCE = { label: 'Upwork hourly rates guide', url: 'https://www.upwork.com/resources/upwork-hourly-rates' };
 
 export const SERVICES: Service[] = [
   { id: 'bookkeeping', name: 'Monthly bookkeeping', group: 'Bookkeeping', description: 'Recording and categorising transactions, maintaining ledgers and keeping books current each month.', demand: 5, difficulty: 2, competition: 5, recurring: 5, delegation: 5, restriction: 'open', customers: 'Small businesses, startups, accounting firms (white label)', knowledge: 'Double entry, local chart of accounts conventions, sales tax or VAT basics', software: 'QuickBooks Online, Xero, Dext, Hubdoc', pricing: 'Monthly fixed fee by transaction volume tier', rate: 'USD 150 to 800 per month per client; USD 12 to 30 hourly', deliverables: 'Categorised ledger, reconciled accounts, monthly P&L and balance sheet', example: 'A Texas cafe with 250 monthly transactions in QuickBooks Online', process: 'Bank feeds daily or weekly, categorise, reconcile, review, monthly reports by the 10th', quality: 'Reconciliation check, uncategorised accounts at zero, variance review month on month', portfolio: 'Demonstration month of bookkeeping for a fictional retailer', risks: 'Volume creep, missing documents, client delays' },
