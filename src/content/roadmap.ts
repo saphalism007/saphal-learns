@@ -18,7 +18,7 @@ const PROADV = { label: 'Find a ProAdvisor', url: 'https://quickbooks.intuit.com
 const FIVERR = { label: 'Fiverr: Start selling', url: 'https://www.fiverr.com/start_selling' };
 
 /*
-  The programme. Tasks unlock on their day and stay on the list until done
+  The programme. Tasks appear on their day and stay on the list until done
   or skipped, so a missed day never breaks the plan: unfinished tasks simply
   roll forward and the planner fits them into the time available.
 */

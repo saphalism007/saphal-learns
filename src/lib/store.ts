@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import type { CardCategory, State } from '../types';
 import { todayISO } from './format';
 
@@ -61,7 +61,7 @@ export function defaultState(): State {
       defaultMinutes: 60,
       nepali: true,
       aiKey: '',
-      aiModel: 'claude-sonnet-5-5',
+      aiModel: 'claude-opus-5-5',
     },
     lessons: {},
     checks: {},
@@ -239,15 +239,35 @@ export function replaceState(next: State) {
   persist();
 }
 
+function subscribe(cb: () => void) {
+  listeners.add(cb);
+  return () => {
+    listeners.delete(cb);
+  };
+}
+
+function shallowEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
+  return false;
+}
+
+/**
+ * Subscribes a component to part of the state. A selector that builds a new
+ * array each time (a filter, or a `?? []` default) gets the previous array
+ * back when its items are unchanged, so React sees a stable snapshot and the
+ * component only re-renders when what it reads actually changed.
+ */
 export function useStore<T>(selector: (s: State) => T): T {
-  return useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
-    },
-    () => selector(state),
-    () => selector(state),
-  );
+  const last = useRef<{ set: boolean; value: T }>({ set: false, value: undefined as T });
+  const read = () => {
+    const next = selector(state);
+    const c = last.current;
+    if (c.set && shallowEqual(c.value, next)) return c.value;
+    last.current = { set: true, value: next };
+    return next;
+  };
+  return useSyncExternalStore(subscribe, read, read);
 }
 
 export function isLoaded() {

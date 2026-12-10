@@ -23,10 +23,30 @@ function versionFile() {
   };
 }
 
+/*
+  Emits assets.json: every built file the app needs offline. After the
+  service worker starts, the app asks it to cache these, so screens never
+  opened before still work without a connection. The optional AI library is
+  left out; it only loads when the owner turns AI on.
+*/
+type OutFile = { type: 'chunk' | 'asset'; fileName: string; moduleIds?: string[] };
+function offlineList() {
+  return {
+    name: 'saphal-learns-offline-list',
+    generateBundle(this: { emitFile: (f: { type: 'asset'; fileName: string; source: string }) => void }, _o: unknown, bundle: Record<string, OutFile>) {
+      const files = Object.values(bundle)
+        .filter((f) => !f.fileName.endsWith('.map') && f.fileName !== 'version.json')
+        .filter((f) => !(f.type === 'chunk' && (f.moduleIds ?? []).some((id) => id.includes('@anthropic-ai'))))
+        .map((f) => `./${f.fileName}`);
+      this.emitFile({ type: 'asset', fileName: 'assets.json', source: JSON.stringify(files) });
+    },
+  };
+}
+
 export default defineConfig({
   // Relative base: the same build runs from disk, a LAN address and GitHub Pages.
   base: './',
-  plugins: [react(), versionFile()],
+  plugins: [react(), versionFile(), offlineList()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __BUILT_AT__: JSON.stringify(BUILT_AT),

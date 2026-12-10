@@ -133,6 +133,18 @@ export function registerServiceWorker() {
           });
         });
 
+        // Cache every screen for offline use, not only the ones already opened.
+        void navigator.serviceWorker.ready.then(async (r) => {
+          try {
+            const res = await fetch(new URL('assets.json', document.baseURI).href, { cache: 'no-store' });
+            const list = (await res.json()) as string[];
+            const urls = list.map((u) => new URL(u, document.baseURI).href);
+            r.active?.postMessage({ type: 'PRECACHE', urls });
+          } catch {
+            // Offline or no list: screens are still cached as they are opened.
+          }
+        });
+
         // A quiet check on open, and again every half hour the app stays open.
         void checkForUpdate();
         window.setInterval(() => void checkForUpdate(), 30 * 60 * 1000);

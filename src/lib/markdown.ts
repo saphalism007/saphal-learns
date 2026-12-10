@@ -1,11 +1,17 @@
 /*
-  A small Markdown renderer for the lesson content, which is written by us
-  and trusted. Supports headings, paragraphs, ordered and unordered lists,
-  tables, blockquotes, rules, bold, italics, inline code and links. Anything
-  typed by the owner is never passed through this; it is shown as text.
+  A small Markdown renderer. Supports headings, paragraphs, ordered and
+  unordered lists, tables, blockquotes, rules, bold, italics, inline code and
+  links. It also renders text the owner types (proposal previews) and optional
+  AI replies, so all text is escaped and links are limited to http(s), mailto
+  and in-app hash links.
 */
 function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function safeHref(href: string): string | null {
+  const h = href.replace(/&amp;/g, '&');
+  return /^(https?:\/\/|mailto:|#\/)/i.test(h) ? href : null;
 }
 
 function inline(s: string): string {
@@ -14,6 +20,7 @@ function inline(s: string): string {
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
   out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text: string, href: string) => {
+    if (!safeHref(href)) return text;
     const external = /^https?:/.test(href);
     return `<a href="${href}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${text}</a>`;
   });

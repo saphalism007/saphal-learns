@@ -175,6 +175,7 @@ export function invoicesDue(s: State, within = 7) {
   return s.invoices.filter((i) => i.amount - i.received - i.withholding > 0.005 && i.dueAt && i.dueAt <= limit);
 }
 
+/** Outstanding receivables in USD, using each invoice's recorded rate. */
 export function receivables(s: State) {
-  return s.invoices.reduce((a, i) => a + Math.max(0, i.amount - i.received - i.withholding) * (i.currency === 'USD' ? 1 : i.fxRate || 0), 0);
+  return s.invoices.reduce((a, i) => a + toUSD({ currency: i.currency, amount: Math.max(0, i.amount - i.received - i.withholding), fxRate: i.fxRate }, s.prefs.fxRate), 0);
 }

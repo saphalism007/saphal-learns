@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.0.0 (10 December 2026)
+
+First release.
+
+- Start: home dashboard, What should I do today? with time selection and full task detail, adaptive 365 day programme in 7 stages, 10 first client journeys, daily, weekly, monthly and quarterly reviews.
+- Learn: 78 lessons in 15 tracks with quizzes, checklists, notes, bookmarks and Nepali summaries; flashcards with spaced repetition; glossary; notebook; 13 practice labs with generated fictional datasets; software academy; certification planner.
+- Connect: marketplace search and academies, opportunity tracker, job post analyzer, opportunity evaluator, relationships, foreign firm outreach centre, LinkedIn builder, content calendar.
+- Clients: 13 stage pipeline with drag and drop, filters, sorting, duplicate detection, CSV import and export, activity log, follow-ups and analytics.
+- Business: strategy, service catalogue, market explorer, niche selector, proposal builder with Word and PDF export, templates, portfolio, objections, interview practice, compliance centre, SOPs, contracts, delivery, capacity, staff training, website planner, idea evaluator, income sources, digital product lab, business intelligence.
+- Earn: earnings ledger, invoices, Dollar Card budget, pricing calculator, revenue simulator, recurring revenue.
+- Help: Saphal Mentor (offline rules, optional Claude answers with your own key), global search, resource library.
+- Platform: installable PWA, offline after first visit, update check, light and dark themes, IndexedDB storage, JSON backup and merge, CSV and Excel export, calendar reminders, NRB exchange rate, Obsidian notes.

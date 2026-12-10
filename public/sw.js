@@ -41,8 +41,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
 
-  if (url.pathname.endsWith('/version.json')) {
-    event.respondWith(fetch(req, { cache: 'no-store' }).catch(() => new Response('{}', { headers: { 'content-type': 'application/json' } })));
+  if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('/assets.json')) {
+    event.respondWith(fetch(req, { cache: 'no-store' }).catch(() => new Response(url.pathname.endsWith('/assets.json') ? '[]' : '{}', { headers: { 'content-type': 'application/json' } })));
     return;
   }
 
