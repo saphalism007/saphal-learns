@@ -1,10 +1,27 @@
 /// <reference types="vitest" />
+import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const pkg = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string };
 const BUILT_AT = new Date().toISOString();
+
+/*
+  Build code: the git commit the build came from, so the version shown in the
+  app can be matched against the commit reported in chat and on GitHub.
+  "+local" marks a build made from uncommitted changes; deploys refuse those.
+*/
+function buildId(): string {
+  try {
+    const hash = execSync('git rev-parse --short=7 HEAD', { encoding: 'utf8' }).trim();
+    const dirty = execSync('git status --porcelain', { encoding: 'utf8' }).trim() !== '';
+    return dirty ? `${hash}+local` : hash;
+  } catch {
+    return 'local';
+  }
+}
+const BUILD = buildId();
 
 /*
   Emits version.json beside the app. The update check fetches it with
@@ -17,7 +34,7 @@ function versionFile() {
       this.emitFile({
         type: 'asset',
         fileName: 'version.json',
-        source: JSON.stringify({ version: pkg.version, builtAt: BUILT_AT }, null, 2),
+        source: JSON.stringify({ version: pkg.version, build: BUILD, builtAt: BUILT_AT }, null, 2),
       });
     },
   };
@@ -50,6 +67,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __BUILT_AT__: JSON.stringify(BUILT_AT),
+    __BUILD_ID__: JSON.stringify(BUILD),
   },
   server: { host: true, port: 5174, allowedHosts: ['.local'] },
   preview: { host: true, port: 4174, allowedHosts: ['.local'] },

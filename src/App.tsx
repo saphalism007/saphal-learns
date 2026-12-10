@@ -3,7 +3,7 @@ import { useRoute, go } from './lib/router';
 import { useStore } from './lib/store';
 import { MAIN_NAV, MOBILE_NAV, PAGES, groupForPath, pageByPath, type Group } from './lib/nav';
 import { Icon, Sheet, Toaster } from './ui/kit';
-import { useUpdate, updateNow } from './lib/update';
+import { useUpdate, updateNow, versionLabel } from './lib/update';
 import { notifyDue } from './lib/notify';
 import { getState } from './lib/store';
 
@@ -150,6 +150,7 @@ function Sidebar({ path }: { path: string }) {
           );
         })}
       </nav>
+      <VersionBadge className="border-t border-line px-5 py-3" />
     </aside>
   );
 }
@@ -217,20 +218,42 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
             </div>
           </div>
         ))}
+        <VersionBadge className="border-t border-line pt-3" />
       </div>
     </Sheet>
+  );
+}
+
+/** Running version and build, with a dot for whether it matches the server. Opens Settings, About. */
+function VersionBadge({ className = '' }: { className?: string }) {
+  const u = useUpdate();
+  const dot = u.status === 'current' ? 'bg-brand' : u.status === 'outdated' || u.ready ? 'bg-amber' : 'bg-faint';
+  const note = u.status === 'current' ? 'Latest' : u.status === 'outdated' || u.ready ? 'Update ready' : u.status === 'checking' ? 'Checking' : u.status === 'offline' ? 'Offline' : '';
+  return (
+    <a href="#/settings?tab=about" className={`flex items-center gap-2 text-[12px] text-faint hover:text-ink ${className}`} aria-label={`Version ${versionLabel(u.running, u.runningBuild)}${note ? `, ${note}` : ''}`}>
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden />
+      <span className="tabular-nums">Version {versionLabel(u.running, u.runningBuild)}</span>
+      {note && <span className="ml-auto">{note}</span>}
+    </a>
   );
 }
 
 function UpdateBar() {
   const u = useUpdate();
   if (u.status !== 'outdated' && !u.ready) return null;
+  const next = versionLabel(u.published, u.publishedBuild);
   return (
-    <div className="no-print flex items-center justify-center gap-3 bg-brand px-4 py-2 text-sm text-brand-ink">
-      A new version of Saphal Learns is ready.
-      <button type="button" className="rounded-lg bg-brand-ink/15 px-3 py-1 font-medium" onClick={() => void updateNow()}>
-        Update now
-      </button>
+    <div className="no-print flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-brand px-4 py-2 text-center text-sm text-brand-ink" role="status">
+      {u.applying
+        ? `Updating to version ${next}. Your data is saved.`
+        : u.waitingForIdle
+          ? `Version ${next} is ready. It installs when you finish typing.`
+          : `Version ${next} is ready.`}
+      {!u.applying && (
+        <button type="button" className="rounded-lg bg-brand-ink/15 px-3 py-1 font-medium" onClick={() => void updateNow()}>
+          Update now
+        </button>
+      )}
     </div>
   );
 }

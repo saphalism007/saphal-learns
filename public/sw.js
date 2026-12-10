@@ -1,9 +1,10 @@
 /*
   Saphal Learns service worker.
 
-  Opens the app from cache with no network wait, works offline, and never
-  serves a stale build silently: the update check compares the running
-  version with version.json, and Update now tells this worker to step aside.
+  Loads the newest page when online and the cached one when offline, so the
+  app always opens. The update check compares the running version and build
+  with version.json and applies a new build at once; SKIP_WAITING tells this
+  worker to step aside for the new one.
   Built files have hashed names, so old and new builds never overwrite each
   other in the cache, and a half finished deploy cannot mix versions.
 */
@@ -18,11 +19,12 @@ self.addEventListener('install', (event) => {
   // screens never opened before still work offline after the first visit.
   event.waitUntil(
     (async () => {
-      await (await caches.open(SHELL)).addAll(PRECACHE).catch(() => undefined);
+      // cache: 'reload' skips the browser's copy, so a new worker never stores an old page.
+      await (await caches.open(SHELL)).addAll(PRECACHE.map((u) => new Request(u, { cache: 'reload' }))).catch(() => undefined);
       try {
         const list = await (await fetch('./assets.json', { cache: 'no-store' })).json();
         const assets = await caches.open(ASSETS);
-        await Promise.all(list.map((u) => assets.add(u).catch(() => undefined)));
+        await Promise.all(list.map((u) => assets.add(new Request(u, { cache: 'reload' })).catch(() => undefined)));
       } catch {
         // Offline during install: files are cached as they are used instead.
       }
@@ -61,16 +63,21 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (req.mode === 'navigate') {
+    // Network first, so opening the app always gets the newest page when
+    // online. The cached page answers when offline or after 4 seconds.
     event.respondWith(
       (async () => {
         const cache = await caches.open(SHELL);
-        const cached = await cache.match('./index.html', { ignoreVary: true });
-        const network = fetch(req)
+        const network = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
           .then((res) => {
-            if (res.ok) cache.put('./index.html', res.clone());
-            return res;
+            if (res.ok) void cache.put('./index.html', res.clone());
+            return res.ok ? res : undefined;
           })
           .catch(() => undefined);
+        const timeout = new Promise((resolve) => setTimeout(() => resolve(undefined), 4000));
+        const fresh = await Promise.race([network, timeout]);
+        if (fresh) return fresh;
+        const cached = await cache.match('./index.html', { ignoreVary: true });
         return cached || (await network) || new Response('Offline', { status: 503 });
       })(),
     );

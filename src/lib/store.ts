@@ -214,6 +214,22 @@ function persist() {
   }, 250);
 }
 
+/** Writes the current state now and waits for it. Used before an update reloads the page. */
+export async function saveNow(): Promise<void> {
+  if (!loaded) return;
+  window.clearTimeout(timer);
+  try {
+    if (storageMode === 'indexeddb') await idbSet(state);
+    else if (storageMode === 'localstorage') localStorage.setItem(LS_KEY, JSON.stringify(state));
+  } catch {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(state));
+    } catch {
+      /* nowhere left to write */
+    }
+  }
+}
+
 // Flush before the page goes away, so a quick close never loses the last edit.
 if (typeof window !== 'undefined') {
   const flush = () => {

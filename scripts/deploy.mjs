@@ -28,11 +28,36 @@ function quietGit(...args) {
   }
 }
 
+const LIVE = 'https://saphalism007.github.io/saphal-learns/version.json';
+
+/*
+  Reconciliation rules: what goes live is exactly one pushed commit.
+  1. No uncommitted changes, so the build code names a real commit.
+  2. That commit is already on GitHub main.
+  3. A fresh build from it, whose version.json carries version and build code.
+  4. After the push, wait until the live version.json reports the same pair.
+*/
+if (git('status', '--porcelain')) {
+  console.error('Uncommitted changes. Commit them first, so the live build matches a commit.');
+  process.exit(1);
+}
+quietGit('fetch', 'origin', 'main');
+const head = git('rev-parse', '--short=7', 'HEAD');
+if (git('rev-parse', 'HEAD') !== quietGit('rev-parse', 'origin/main')) {
+  console.error(`Commit ${head} is not on GitHub main yet. Push first.`);
+  process.exit(1);
+}
+execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
 if (!existsSync('dist/index.html')) {
-  console.error('No build found. Run npm run build first.');
+  console.error('Build failed.');
   process.exit(1);
 }
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+const built = JSON.parse(readFileSync('dist/version.json', 'utf8'));
+if (built.build !== head || built.version !== version) {
+  console.error(`Build mismatch: dist has ${built.version} (${built.build}), expected ${version} (${head}).`);
+  process.exit(1);
+}
 
 rmSync(WORKTREE, { recursive: true, force: true });
 quietGit('worktree', 'prune');
@@ -58,10 +83,35 @@ const dirty = execFileSync('git', ['-C', WORKTREE, 'status', '--porcelain'], { e
 if (!dirty) {
   console.log('Nothing changed since the last deploy.');
 } else {
-  execFileSync('git', ['-C', WORKTREE, 'commit', '-q', '-m', `Deploy v${version}`], { stdio: 'inherit' });
+  execFileSync('git', ['-C', WORKTREE, 'commit', '-q', '-m', `Deploy v${version} (${head})`], { stdio: 'inherit' });
   execFileSync('git', ['-C', WORKTREE, 'push', '-u', 'origin', BRANCH], { stdio: 'inherit' });
-  console.log(`Deployed v${version} to ${BRANCH}. Pages can take a minute or two to update.`);
+  console.log(`Pushed v${version} (${head}) to ${BRANCH}.`);
 }
 
 rmSync(WORKTREE, { recursive: true, force: true });
 quietGit('worktree', 'prune');
+
+// Wait for GitHub Pages to serve this exact build, then print the tally.
+console.log('Waiting for the live site to serve this build...');
+let live = null;
+for (let i = 0; i < 40; i++) {
+  try {
+    const res = await fetch(`${LIVE}?t=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) live = await res.json();
+  } catch {
+    live = null;
+  }
+  if (live && live.version === version && live.build === head) break;
+  await new Promise((r) => setTimeout(r, 15000));
+}
+const row = (k, v) => console.log(`  ${k.padEnd(14)} ${v}`);
+console.log('Version tally');
+row('Git commit', head);
+row('Built', `${built.version} (${built.build})`);
+row('Live site', live ? `${live.version} (${live.build ?? 'no build code'})` : 'not reachable');
+if (live && live.version === version && live.build === head) {
+  console.log(`Matched. Open apps update themselves within about a minute.`);
+} else {
+  console.error('Not matched yet. GitHub Pages may still be publishing; run npm run tally in a minute.');
+  process.exitCode = 1;
+}

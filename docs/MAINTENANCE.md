@@ -7,9 +7,9 @@
 3. Run `npm run check`, `npm test` and `npm run build`.
 4. Raise the version in `package.json` (for example 1.0.0 to 1.0.1).
 5. Commit and push to `main`.
-6. Run `npm run deploy`.
+6. Run `npm run deploy`. It refuses uncommitted or unpushed work, builds from the pushed commit, publishes, and waits until the live site reports the same version and build code, then prints the tally.
 
-Installed copies see the new version the next time they open (or within 30 minutes if left open) and show an Update now bar. Updating never touches stored data.
+Open copies of the app find the new build within about a minute (at once when you switch back to them), save their data and switch over. They wait while you are typing or have a sheet open. Settings, About shows the version and build code of the app and of the server side by side; `npm run tally` shows the same from this Mac. Updating never touches stored data.
 
 ## Where things are
 
@@ -47,14 +47,12 @@ Change the verified date wherever you confirm a fact again.
 
 ## Rolling back
 
-Check out the previous release commit, build and deploy:
+Undo the bad commit with a new commit, raise the version, push and deploy. Open copies then update to the rolled back build like any other release.
 
 ```bash
-git checkout <commit> -- .
+git revert <commit>
 ```
 
 ```bash
-npm run build && node scripts/deploy.mjs
+npm version patch --no-git-tag-version && git commit -am "Roll back <commit>" && git push && npm run deploy
 ```
-
-Then return to `main` with `git checkout main -- .` once the fix is made.

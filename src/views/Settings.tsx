@@ -6,7 +6,7 @@ import { refreshFx } from '../lib/fx';
 import { requestNotifications, notificationsSupported, downloadCalendar } from '../lib/notify';
 import { VAULTS, obsidianOpenUrl, obsidianNewUrl, exportAllMarkdown } from '../lib/obsidian';
 import { AI_MODELS, aiEnabled, askClaude, contextSummary } from '../lib/ai';
-import { useUpdate, checkForUpdate, updateNow } from '../lib/update';
+import { useUpdate, versionLabel, checkForUpdate, updateNow } from '../lib/update';
 import { fmtDate, todayISO } from '../lib/format';
 import { go } from '../lib/router';
 import { ProfileForm } from './Onboarding';
@@ -289,8 +289,19 @@ function AiTab() {
   );
 }
 
+function ktm(iso: string | null): string {
+  if (!iso) return 'not yet';
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kathmandu', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+}
+
 function AboutTab() {
   const u = useUpdate();
+  const match = u.status === 'current';
+  const rows: [string, string][] = [
+    ['This app', `${versionLabel(u.running, u.runningBuild)}, built ${ktm(u.builtAt)}`],
+    ['On the server', u.published ? `${versionLabel(u.published, u.publishedBuild)}, built ${ktm(u.publishedAt)}` : u.status === 'offline' ? 'Could not reach the server' : 'Not checked yet'],
+    ['Last checked', ktm(u.checkedAt)],
+  ];
   return (
     <div className="space-y-4">
       <Card>
@@ -298,20 +309,37 @@ function AboutTab() {
           <img src="./icon.svg" alt="" width={48} height={48} className="rounded-[22%]" />
           <div>
             <div className="font-semibold">Saphal Learns</div>
-            <div className="text-sm text-muted">Version {u.running} · built {fmtDate(u.builtAt.slice(0, 10))}</div>
+            <div className="text-sm text-muted tabular-nums">Version {versionLabel(u.running, u.runningBuild)}</div>
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4 rounded-xl border border-line">
+          {rows.map(([k, v]) => (
+            <div key={k} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 border-b border-line px-3 py-2 text-sm last:border-0">
+              <span className="text-muted">{k}</span>
+              <span className="tabular-nums">{v}</span>
+            </div>
+          ))}
+        </div>
+        <p className={`mt-3 text-sm font-medium ${match ? 'text-brand' : u.status === 'outdated' || u.ready ? 'text-amber' : 'text-muted'}`} role="status">
+          {match
+            ? 'Matched: this app is the version on the server.'
+            : u.status === 'outdated' || u.ready
+              ? u.applying
+                ? 'Updating now. Your data is saved first.'
+                : 'Not matched: a newer version is on the server. It installs automatically, or press Update now.'
+              : u.status === 'offline'
+                ? 'Offline: the check runs again when the connection returns.'
+                : 'Checking.'}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" className="btn btn-sm" onClick={async () => { const r = await checkForUpdate(); toast(r.status === 'current' ? 'You have the latest version' : r.status === 'outdated' ? 'An update is available' : r.status === 'offline' ? 'Offline, could not check' : 'Checked'); }}>
             <Icon name="RefreshCw" size={15} /> Check for updates
           </button>
-          {(u.status === 'outdated' || u.ready) && (
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => void updateNow()}>
-              Update now
-            </button>
-          )}
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => void updateNow()}>
+            Update now
+          </button>
         </div>
-        <p className="mt-2 text-xs text-faint">Updates never touch your data. They replace the app files only.</p>
+        <p className="mt-2 text-xs text-faint">The app checks every minute while open and whenever you return to it, and updates itself as soon as you are not typing. The number in brackets is the build code: it matches the commit on GitHub. Updates never touch your data; they replace the app files only.</p>
       </Card>
       <Section title="Privacy and costs">
         <Card>

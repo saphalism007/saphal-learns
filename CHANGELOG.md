@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (10 December 2026)
+
+- Version tally: the app shows its version and build code (the git commit) at the foot of the sidebar, in the More sheet and in Settings, About, beside the version on the server, with Matched or Not matched.
+- Updates install themselves: the app checks every minute while open, on return and on reconnect, saves your data, and switches to the new build at once. It waits while you are typing or have a sheet open. Update now is always available in Settings, About.
+- The service worker loads the newest page first when online, so opening the app never shows an old build.
+- Deploys publish only a pushed commit and wait until the live site reports that version and build. `npm run tally` compares package.json, git, GitHub and the live site.
+
 ## 1.1.1 (10 December 2026)
 
 - Calendar file: semicolons escaped, long lines folded to the standard's 75 byte limit, and weekly and monthly routines start on a day that matches their repeat rule.

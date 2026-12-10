@@ -256,3 +256,17 @@ describe('Obsidian links', () => {
     expect(obsidianOpenUrl('Saphal CA Intelligence')).toBe('obsidian://open?vault=Saphal%20CA%20Intelligence&file=Saphal%20Learns%2FSaphal%20Learns%20Home');
   });
 });
+
+describe('version reconciliation', () => {
+  it('matches on version and build code, and reads older servers by version', async () => {
+    const { sameBuild, versionLabel } = await import('../src/lib/update');
+    const running = { version: '1.2.0', build: 'abc1234' };
+    expect(sameBuild(running, { version: '1.2.0', build: 'abc1234' })).toBe(true);
+    expect(sameBuild(running, { version: '1.2.0', build: 'def5678' })).toBe(false);
+    expect(sameBuild(running, { version: '1.2.1', build: 'abc1234' })).toBe(false);
+    expect(sameBuild(running, { version: '1.2.0', build: null })).toBe(true);
+    expect(sameBuild(running, { version: null, build: null })).toBe(true);
+    expect(versionLabel('1.2.0', 'abc1234')).toBe('1.2.0 (abc1234)');
+    expect(versionLabel(null, null)).toBe('unknown');
+  });
+});
