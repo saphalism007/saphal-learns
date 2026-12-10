@@ -28,6 +28,10 @@ self.addEventListener('install', (event) => {
       } catch {
         // Offline during install: files are cached as they are used instead.
       }
+      // Take over at once instead of waiting until every tab is closed. An
+      // open page of an older version sees the new worker take control and
+      // reloads itself into the new version.
+      await self.skipWaiting();
     })(),
   );
 });
