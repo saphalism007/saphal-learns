@@ -50,7 +50,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         const cache = await caches.open(SHELL);
-        const cached = await cache.match('./index.html');
+        const cached = await cache.match('./index.html', { ignoreVary: true });
         const network = fetch(req)
           .then((res) => {
             if (res.ok) cache.put('./index.html', res.clone());
@@ -66,7 +66,10 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(ASSETS);
-      const cached = await cache.match(req);
+      // Hashed files never change, so match on the URL alone. Pages sends
+      // Vary: Accept-Encoding, and module script requests would otherwise
+      // miss entries cached by an ordinary fetch.
+      const cached = (await cache.match(req, { ignoreVary: true })) || (await cache.match(req.url, { ignoreVary: true }));
       const network = fetch(req)
         .then((res) => {
           if (res.ok && res.type === 'basic') cache.put(req, res.clone());
