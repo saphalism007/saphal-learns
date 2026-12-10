@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 (10 December 2026)
+
+- No setup questions: the app opens straight to Home on every device, with your details, time, skills and targets built in. The welcome setup now appears only when you choose Run the welcome setup again in Settings, Profile.
+- The "Finish setting up your profile" recommendation is removed.
+
 ## 1.2.2 (10 December 2026)
 
 Fixes from the owner's iPhone screenshots of the setup screens:

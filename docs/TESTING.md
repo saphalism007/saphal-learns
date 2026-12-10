@@ -25,7 +25,7 @@ Six tests run in five projects: WebKit (the engine inside Safari) at iPhone 18 P
 
 | Test | Result in all 5 projects |
 | --- | --- |
-| Welcome setup leads to a planned day | Pass |
+| Opens straight in with no questions, details built in, a planned day ready | Pass |
 | Every screen (58 routes) renders with no error and no sideways scrolling | Pass |
 | A lead is saved and is still there after a reload | Pass |
 | The job analyzer scores a post on the device | Pass |
@@ -35,13 +35,13 @@ Six tests run in five projects: WebKit (the engine inside Safari) at iPhone 18 P
 | Settings, About shows version and build code, Matched with the server | Pass |
 | A newer build on the server installs at once, only once, and keeps a just saved lead | Pass |
 | An update waits while you type, keeps the text, then installs when you stop | Pass |
-| Setup screens: date field inside its card, equal skill rows, every chosen service visible | Pass |
+| Setup screens (from Settings): date field inside its card, equal skill rows, every chosen service visible | Pass |
 
 Result: 50 passed, 0 failed.
 
 ## Live site
 
-`npm run e2e:live` opens https://saphalism007.github.io/saphal-learns/ in a fresh profile, checks version.json, finishes the welcome step, waits until every built file is stored, cuts the network, reloads, and opens Markets, Compliance, a practice lab, Pricing and Saphal Mentor while offline.
+`npm run e2e:live` opens https://saphalism007.github.io/saphal-learns/ in a fresh profile, checks version.json, opens Today, waits until every built file is stored, cuts the network, reloads, and opens Markets, Compliance, a practice lab, Pricing and Saphal Mentor while offline.
 
 - Chrome at MacBook size: passed 4 runs in a row.
 - WebKit at iPhone size: passed.

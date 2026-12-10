@@ -3,14 +3,20 @@ import { expect, test, type Page } from '@playwright/test';
 const ROUTES = ['/', '/today', '/roadmap', '/journeys', '/reviews', '/learn', '/learn/upwork', '/lesson/u-proposal', '/flashcards', '/glossary', '/notebook', '/lab', '/lab/lab-bankrec', '/software', '/certs', '/work', '/work/search', '/work/opportunities', '/work/analyzer', '/work/evaluator', '/network', '/outreach', '/linkedin', '/content', '/clients', '/analytics', '/business', '/strategy', '/services', '/markets', '/markets/us', '/niche', '/proposal', '/templates', '/portfolio', '/objections', '/interview', '/compliance', '/sops', '/contracts', '/delivery', '/capacity', '/staff', '/website', '/ideas', '/income', '/products', '/intel', '/earnings', '/earnings/invoices', '/card', '/pricing', '/simulator', '/recurring', '/resources', '/mentor', '/settings', '/search'];
 
 async function skipWelcome(page: Page) {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Skip, use these details' }).click();
+  // No setup questions: the app opens straight in. Today is the daily start.
+  await page.goto('./#/today');
   await expect(page.getByRole('heading', { level: 1, name: 'What should I do today?' })).toBeVisible();
 }
 
-test('welcome setup leads to a planned day', async ({ page }) => {
-  await skipWelcome(page);
+test('opens straight in with no questions and your details built in', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Skip, use these details' })).toHaveCount(0);
+  await expect(page.getByText('About you')).toHaveCount(0);
+  await page.goto('./#/today');
   await expect(page.getByText(/minutes planned/)).toBeVisible();
+  await page.goto('./#/settings');
+  await expect(page.locator('main input[value="saphalandassociates@gmail.com"]')).toBeVisible();
 });
 
 test('every screen renders without errors or sideways scrolling', async ({ page }) => {
@@ -64,8 +70,8 @@ test('dark appearance is applied and remembered', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
-test('setup screens fit the phone and show every chosen service', async ({ page }) => {
-  await page.goto('./');
+test('setup screens, opened from Settings, fit the phone and show every chosen service', async ({ page }) => {
+  await page.goto('./#/welcome');
   await page.getByRole('button', { name: 'Continue' }).click(); // About you
   await page.getByRole('button', { name: 'Continue' }).click(); // Time and skills
   // Skill rows: the five level buttons share one row width, the same on every row.

@@ -21,7 +21,7 @@ function ProfileTab() {
     <Card>
       <ProfileForm p={p} set={set} />
       <div className="mt-6 border-t border-line pt-4">
-        <button type="button" className="btn btn-sm" onClick={() => { set({ onboarded: false }); go('/'); }}>
+        <button type="button" className="btn btn-sm" onClick={() => go('/welcome')}>
           Run the welcome setup again
         </button>
       </div>

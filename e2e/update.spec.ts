@@ -7,8 +7,8 @@ import { expect, test, type Page } from '@playwright/test';
 */
 
 async function skipWelcome(page: Page) {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Skip, use these details' }).click();
+  // No setup questions: the app opens straight in. Today is the daily start.
+  await page.goto('./#/today');
   await expect(page.getByRole('heading', { level: 1, name: 'What should I do today?' })).toBeVisible();
 }
 

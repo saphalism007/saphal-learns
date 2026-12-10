@@ -27,7 +27,7 @@ No item was tested on a physical device. Browser tests emulate each device's scr
 
 | Requirement | Status |
 | --- | --- |
-| Onboarding with prefilled details, skippable | Implemented and tested |
+| Opens straight in with your details built in, no questions; welcome setup available from Settings | Implemented and tested |
 | What should I do today? with time selection, task detail, snooze, done and undo | Implemented and tested |
 | Adaptive 365 day programme in 7 stages, missed tasks roll forward, tasks ahead when time allows | Implemented and tested |
 | Routines (daily, weekly from Sunday, monthly) | Implemented and tested |

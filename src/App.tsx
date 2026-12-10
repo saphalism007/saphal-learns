@@ -285,7 +285,6 @@ class ScreenBoundary extends Component<{ children: ReactNode }, { error: Error |
 
 export default function App() {
   const { path, parts, query } = useRoute();
-  const onboarded = useStore((s) => s.profile.onboarded);
   const theme = useStore((s) => s.prefs.theme);
   const [more, setMore] = useState(false);
 
@@ -330,7 +329,9 @@ export default function App() {
     };
   }, []);
 
-  if (!onboarded && path !== '/settings') {
+  // The app opens straight in: your details are built in. The welcome setup
+  // shows only when you ask for it from Settings.
+  if (path === '/welcome') {
     return (
       <Suspense fallback={<Loading />}>
         <Onboarding />

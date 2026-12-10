@@ -20,7 +20,6 @@ export function recommendations(s: State): Rec[] {
   const act14 = activity(s, addDays(today, -14));
   const lessonsDone = Object.values(s.lessons).filter((l) => l.done).length;
 
-  if (!s.profile.onboarded) out.push({ id: 'onboard', tone: 'action', title: 'Finish setting up your profile', why: 'Your plan, templates and mentor use your services, countries and available time.', path: '/settings?tab=profile', cta: 'Open profile' });
   if (fu.leads.length + fu.contacts.length) out.push({ id: 'followups', tone: 'urgent', title: `${fu.leads.length + fu.contacts.length} follow-up${fu.leads.length + fu.contacts.length > 1 ? 's' : ''} due`, why: 'Most replies come after a follow-up. Commitments to people come first.', path: '/today', cta: 'See today' });
   if (inv.length) out.push({ id: 'invoices', tone: 'urgent', title: `${inv.length} invoice${inv.length > 1 ? 's' : ''} due or overdue`, why: 'Check receipt or send a polite reminder.', path: '/earnings/invoices', cta: 'Open invoices' });
   if (prog.behind > 5) out.push({ id: 'behind', tone: 'action', title: `${prog.behind} programme tasks waiting`, why: 'Missed tasks roll forward. Choose a longer session today, or snooze ones that no longer apply.', path: '/today', cta: 'Plan today' });

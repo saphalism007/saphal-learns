@@ -53,7 +53,7 @@ export function defaultState(): State {
       incomeGoalMonthly: 1000,
       longTermGoal: 'Build a Nepal based international accounting outsourcing practice with recurring foreign clients and a trained team.',
       startDate: todayISO(),
-      onboarded: false,
+      onboarded: true,
       milestoneLabel: 'Earn your first USD 100 through international professional services',
       milestoneTarget: 100,
     },

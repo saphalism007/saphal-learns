@@ -12,8 +12,7 @@ test('live site serves the current version and works offline after the first vis
   const version = await (await page.request.get(`${LIVE}version.json`)).json();
   expect(version.version).toBe(process.env.npm_package_version ?? version.version);
 
-  await page.goto(LIVE);
-  await page.getByRole('button', { name: 'Skip, use these details' }).click();
+  await page.goto(`${LIVE}#/today`);
   await expect(page.getByRole('heading', { level: 1, name: 'What should I do today?' })).toBeVisible();
 
   // Wait until the service worker is in control and has stored every built file.

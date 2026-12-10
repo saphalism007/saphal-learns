@@ -38,7 +38,7 @@ On iPhone and iPad, the copy on the Home Screen has separate storage from Safari
 
 ## First run
 
-The welcome setup is prefilled with your details. Check them, choose your time and targets, then pick a start date. You can skip it and change everything later in Settings.
+The app opens straight to Home with no questions: your details, time, skills and targets are built in, and the 365 day programme starts on the day you first open it on that device. Change anything in Settings. To review everything in one pass, Settings, Profile has Run the welcome setup again.
 
 ## Notifications and calendar
 
