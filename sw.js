@@ -4,7 +4,8 @@
   Opens the app from cache with no network wait, works offline, and never
   serves a stale build silently: the update check compares the running
   version with version.json, and Update now tells this worker to step aside.
-  Runtime caching only, so a deploy can never leave a half updated cache.
+  Built files have hashed names, so old and new builds never overwrite each
+  other in the cache, and a half finished deploy cannot mix versions.
 */
 const VERSION = 'saphal-learns-v1';
 const SHELL = VERSION + '-shell';
@@ -13,7 +14,20 @@ const KEEP = [SHELL, ASSETS];
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE).catch(() => undefined)));
+  // Store the shell and every built file before this worker takes over, so
+  // screens never opened before still work offline after the first visit.
+  event.waitUntil(
+    (async () => {
+      await (await caches.open(SHELL)).addAll(PRECACHE).catch(() => undefined);
+      try {
+        const list = await (await fetch('./assets.json', { cache: 'no-store' })).json();
+        const assets = await caches.open(ASSETS);
+        await Promise.all(list.map((u) => assets.add(u).catch(() => undefined)));
+      } catch {
+        // Offline during install: files are cached as they are used instead.
+      }
+    })(),
+  );
 });
 
 self.addEventListener('activate', (event) => {
