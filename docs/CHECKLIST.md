@@ -19,7 +19,7 @@ No item was tested on a physical device. Browser tests emulate each device's scr
 | House style: no em dashes, emoji or filler words; one icon set; no purple | Implemented and tested (`npm run check`) |
 | Installable PWA with manifest | Implemented |
 | Offline use, including screens not yet opened | Implemented and tested on the live site (Chrome and WebKit) |
-| Update check and Update now bar | Implemented |
+| Version tally (app, server, git) and automatic updates with Update now | Implemented and tested on the live site |
 | Layout for MacBook Pro, iPad Pro 13, iPhone 18 Pro Max, Samsung A54 | Implemented and tested at emulated sizes |
 | Error boundary so one screen cannot blank the app | Implemented |
 
@@ -99,8 +99,8 @@ No item was tested on a physical device. Browser tests emulate each device's scr
 
 | Requirement | Status |
 | --- | --- |
-| Unit tests (Vitest) | Implemented: 22 tests |
-| Browser tests at device sizes (Playwright, WebKit and Chrome) | Implemented and tested: 30 of 30 pass |
+| Unit tests (Vitest) | Implemented: 23 tests |
+| Browser tests at device sizes (Playwright, WebKit and Chrome) | Implemented and tested: 45 of 45 pass |
 | Deployed to GitHub Pages (gh-pages branch) | Implemented and tested: live at https://saphalism007.github.io/saphal-learns/ |
 | README, install guide, maintenance, costs, limitations, testing report, this checklist | Implemented |
 | Real device testing | Planned: to be done by the owner on each device |

@@ -1,6 +1,6 @@
 # Testing report
 
-Version 1.1.1, 10 December 2026.
+Version 1.2.1, 10 December 2026.
 
 No testing was done on physical devices. Everything below ran on the development Mac. Device checks emulate screen size, pixel density and touch; they do not reproduce each device's own browser exactly.
 
@@ -9,11 +9,12 @@ No testing was done on physical devices. Everything below ran on the development
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript, strict | `npm run typecheck` | Pass, no errors |
-| Unit tests | `npm test` | 22 of 22 pass |
+| Unit tests | `npm test` | 23 of 23 pass |
 | House style | `npm run check` | Pass |
 | Internal links (lessons, tracks, templates, intelligence ids) | `npm run links` | Pass |
 | Production build | `npm run build` | Pass |
-| Browser tests (Playwright) | `npm run e2e` | 30 of 30 pass (details below) |
+| Browser tests (Playwright) | `npm run e2e` | 45 of 45 pass (details below) |
+| Version tally | `npm run tally` | Matched (details below) |
 | Live site check | `npm run e2e:live` | Pass in Chrome and WebKit (details below) |
 
 Unit tests cover: day counting and the 7 stages; fitting the plan to the chosen time; follow-ups first; tasks ahead when time allows; routine keys (day, Sunday week, month); plan integrity; pricing floor and target; simulator; clients needed for a target; opportunity evaluator risk rule; job post analyzer on a risky and a good post; capacity; idea score; currency conversion; ledger totals; the USD 500 Dollar Card default; migration of old or partial data; two device merge (newest edit wins, deletions stick); all 10 practice datasets (deterministic, non empty); CSV quoting; HTML escaping and link safety; template token fill; built-in owner details (filled once, never overwriting typed values); calendar file (CRLF line ends, 75 byte line folding, escaped text, Kathmandu time zone, weekly and monthly routines starting on a matching day); Obsidian links (vault, folder, title and content survive encoding exactly).
@@ -31,7 +32,11 @@ Six tests run in five projects: WebKit (the engine inside Safari) at iPhone 18 P
 | Saphal Mentor answers offline with no API key | Pass |
 | Dark appearance is applied and remembered | Pass |
 
-Result: 30 passed, 0 failed.
+| Settings, About shows version and build code, Matched with the server | Pass |
+| A newer build on the server installs at once, only once, and keeps a just saved lead | Pass |
+| An update waits while you type, keeps the text, then installs when you stop | Pass |
+
+Result: 45 passed, 0 failed.
 
 ## Live site
 
@@ -39,6 +44,11 @@ Result: 30 passed, 0 failed.
 
 - Chrome at MacBook size: passed 4 runs in a row.
 - WebKit at iPhone size: passed.
+
+## Version tally and automatic update on the live site
+
+- Deploy of 1.2.0: git commit 744e342, built 1.2.0 (744e342), live 1.2.0 (744e342). Matched.
+- Real update test: a copy of the live app (1.2.0) was left open in Chrome with a saved lead. 1.2.1 (2fc8a46) was then built, pushed and deployed. The open copy switched to 1.2.1 by itself 57 seconds after the wait began (that time includes building and publishing), reloaded exactly once, showed Matched, and the lead was still there.
 
 ## External links
 
