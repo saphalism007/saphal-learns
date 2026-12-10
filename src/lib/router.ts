@@ -130,3 +130,28 @@ export function back(fallback?: string) {
   replacing = true;
   window.location.replace(`#${to}`);
 }
+
+/*
+  The name a detail screen shows in the top bar (a track, a lesson's track,
+  a country, a lead). Set by the screen's Header; sections listed in the
+  navigation use their own name instead.
+*/
+let screenTitle: { path: string; title: string } | null = null;
+const titleListeners = new Set<() => void>();
+export function setScreenTitle(path: string, title: string | undefined) {
+  const next = title ? { path, title } : screenTitle?.path === path ? null : screenTitle;
+  if (next?.path === screenTitle?.path && next?.title === screenTitle?.title) return;
+  screenTitle = next;
+  titleListeners.forEach((f) => f());
+}
+export function useScreenTitle(path: string): string | undefined {
+  const t = useSyncExternalStore(
+    (cb) => {
+      titleListeners.add(cb);
+      return () => titleListeners.delete(cb);
+    },
+    () => screenTitle,
+    () => null,
+  );
+  return t && t.path === path ? t.title : undefined;
+}

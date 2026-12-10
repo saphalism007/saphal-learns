@@ -35,7 +35,7 @@ export const PAGES: Page[] = [
 
   { path: '/business', title: 'Business toolkit', group: 'Business', icon: 'BriefcaseBusiness', desc: 'Strategy, services, markets, proposals and operations.' },
   { path: '/strategy', title: 'Strategy', group: 'Business', icon: 'Target', desc: 'The recommended order of channels and why.' },
-  { path: '/services', title: 'Service catalogue', group: 'Business', icon: 'LayoutGrid', desc: '40 services with demand, difficulty and limits.' },
+  { path: '/services', title: 'Service catalogue', group: 'Business', icon: 'LayoutGrid', desc: 'Every service with demand, difficulty and limits.' },
   { path: '/markets', title: 'Global market explorer', group: 'Business', icon: 'Globe', desc: 'Score countries for your firm.' },
   { path: '/niche', title: 'Niche selector', group: 'Business', icon: 'Crosshair', desc: 'Pick the client niche to specialise in.' },
   { path: '/proposal', title: 'Proposal builder', group: 'Business', icon: 'FileSignature', desc: 'Build a proposal and export to Word or PDF.' },

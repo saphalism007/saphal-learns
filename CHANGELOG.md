@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.5.0 (11 December 2026)
+
+Every screen (116, light and dark) and every form sheet checked at iPhone 18 Pro Max size in WebKit, the engine inside Safari. Fixes:
+
+- Fixed: on iPhone, form sheets (Income, Expense, Invoice, Card spending, Add lead, templates, services, software and others) opened under the top bar and bottom tabs, or below the screen where they could not be seen. Sheets now always open on top and fit the screen.
+- The top bar names the screen you are on: the track, the lesson's track, the country, the lab, the journey or the lead, instead of just Learn, Business or Home.
+- Dropdowns look the same as the other fields on every device, with a border, full height and a chevron, instead of Safari's small borderless control.
+- Small links and buttons (tick circles, Steps, chips, filter pills, score buttons) are easier to tap on phones: each has a touch area of at least 44 by 44 points. In the content calendar the whole row ticks a post.
+- Country pages list the ten scores one per row on phones, so labels no longer wrap onto three lines.
+- Earnings and Home charts show month names (Jan, Feb) instead of cut off dates.
+- Settings tabs wrap onto a second row instead of hiding Obsidian and the tabs after it off the side.
+- Text under 12 points raised to 12 (stage days, attractiveness, support role).
+- Proposal templates no longer repeat "Chartered Accountant" in the first line.
+- Business toolkit no longer says 40 services; the catalogue has 41.
+- Removed a console error ("ResizeObserver loop") that appeared on 21 screens.
+
 ## 1.4.0 (11 December 2026)
 
 - Back button in the top bar of every screen (except Home), on every device. It returns to the screen you came from, at the place you left it. A screen opened from a link goes up to its parent and never out of the app. Alt and the left arrow also go back.

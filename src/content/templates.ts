@@ -9,7 +9,7 @@ export type Template = { id: string; group: string; title: string; use: string; 
 export const TEMPLATES: Template[] = [
   { id: 't-upwork-proposal', group: 'Marketplaces', title: 'Upwork proposal: bookkeeping or cleanup', use: 'Tailor the first line and question to every job.', body: `[Restate their problem in one sentence, using their words.]
 
-I am a Chartered Accountant ({{qualifications}}) and run {{firm}} in {{city}}. My background is audit and financial reporting, so I reconcile to source first and leave a clear trail for your reviewer.
+I am a {{qualifications}}, and run {{firm}} in {{city}}. My background is audit and financial reporting, so I reconcile to source first and leave a clear trail for your reviewer.
 
 How I would approach it:
 1. [First step]
@@ -32,7 +32,7 @@ Would it help to start with one file so you can judge the quality?
 {{name}}` },
   { id: 't-fiverr-gig', group: 'Marketplaces', title: 'Fiverr gig description', use: 'Adapt the bullets and limits to each package.', body: `Accurate, reconciled books you and your accountant can rely on.
 
-I am a Chartered Accountant ({{qualifications}}) and the proprietor of {{firm}}. I reconcile methodically and document every adjustment.
+I am a {{qualifications}}, and the proprietor of {{firm}}. I reconcile methodically and document every adjustment.
 
 What is included:
 - [Item]

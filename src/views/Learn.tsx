@@ -178,7 +178,7 @@ function LessonView({ id }: { id: string }) {
 
   return (
     <Page>
-      <Header backTo={`/learn/${l.track}`} eyebrow={track?.title} title={l.title} sub={l.summary} />
+      <Header backTo={`/learn/${l.track}`} eyebrow={track?.title} barTitle={track?.title ?? 'Lesson'} title={l.title} sub={l.summary} />
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <span className="chip"><Icon name="Clock" size={12} /> {l.minutes} min</span>
         <span className="chip">{l.level}</span>

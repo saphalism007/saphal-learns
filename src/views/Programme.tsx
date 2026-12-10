@@ -32,7 +32,7 @@ function Roadmap({ query }: { query: URLSearchParams }) {
         <div className="mx-1 inline-flex gap-2">
           {STAGES.map((st) => (
             <button key={st.id} type="button" onClick={() => setStageId(st.id)} className={`whitespace-nowrap rounded-xl border px-3 py-2 text-left text-sm ${st.id === stage.id ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-surface hover:bg-raised'}`}>
-              <div className="text-[11px] text-faint">Stage {st.id} · days {st.from} to {st.to}</div>
+              <div className="text-xs text-faint">Stage {st.id} · days {st.from} to {st.to}</div>
               <div className="font-medium">{st.title}</div>
             </button>
           ))}

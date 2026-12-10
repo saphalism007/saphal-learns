@@ -97,7 +97,17 @@ a { color: inherit; }
     text-align: left;
     margin: 0;
   }
-  select.input { @apply pr-8; }
+  /* One look for every dropdown on every device: the native control drawn
+     its own way on iPhone and Mac Safari, too short and without a border. */
+  select.input {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a918d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px;
+  }
   .label { @apply block text-[13px] font-medium text-muted mb-1.5; }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-raised border border-line text-muted; }
   .chip-brand { @apply bg-brand-soft text-brand border-transparent; }
@@ -109,6 +119,27 @@ a { color: inherit; }
   .eyebrow { @apply text-[12px] uppercase tracking-[0.08em] font-semibold text-faint; }
   .divide > * + * { border-top: 1px solid rgb(var(--line)); }
   .tap { @apply min-h-[44px]; }
+}
+
+/*
+  On touch screens, small links and buttons (chips, "Steps", tick circles)
+  get an invisible touch area of at least 44 by 44 points around them, as
+  Apple recommends, without changing how they look. Links inside running
+  text are left alone.
+*/
+@media (pointer: coarse) {
+  /* Zero specificity throughout, so any positioning class still wins. */
+  :where(main, [role='dialog']) :where(a[href], button, [role='button'], summary):where(:not(.prose *, p *)) {
+    position: relative;
+  }
+  :where(main, [role='dialog']) :where(a[href], button, [role='button'], summary):where(:not(.prose *, p *))::after {
+    content: '';
+    position: absolute;
+    top: min(0px, calc(50% - 22px));
+    bottom: min(0px, calc(50% - 22px));
+    left: min(0px, calc(50% - 22px));
+    right: min(0px, calc(50% - 22px));
+  }
 }
 
 /* Long form lesson text. */
@@ -152,7 +183,9 @@ input[type='search']::-webkit-search-decoration { -webkit-appearance: none; disp
 .scroll-rail { top: calc(var(--topbar-h, 56px) + 8px); bottom: calc(var(--bottomnav-h, 0px) + 12px); }
 
 @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-.fade-in { animation: fade-in 160ms ease-out both; }
+/* 'backwards', not 'both': a finished animation that keeps holding a
+   transform makes Safari position fixed children against this element. */
+.fade-in { animation: fade-in 160ms ease-out backwards; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

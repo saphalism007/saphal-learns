@@ -6,7 +6,7 @@ import { pricing, simulate, clientsForTarget, type PricingInput, type SimInput }
 import { todayISO, fmtDate, usd, npr, monthKey, relDay, addDays } from '../lib/format';
 import { SERVICES, RATE_NOTE, RATE_SOURCE } from '../content/services';
 import { go } from '../lib/router';
-import { Page, Header, Card, Icon, Sheet, Text, Num, Area, Select, DateIn, Empty, A, toast, Stat, Section, Bars, HBars, Progress, Note, Tabs, Check, Ext, VBadge } from '../ui/kit';
+import { Page, Header, Card, Icon, Sheet, Text, Num, Area, Select, DateIn, Empty, A, toast, Stat, Section, Bars, HBars, Progress, Note, Tabs, Check, Ext, VBadge, monthShort } from '../ui/kit';
 
 const KINDS: { value: LedgerKind; label: string }[] = [
   { value: 'income', label: 'Income received' },
@@ -80,7 +80,7 @@ function Overview({ query }: { query: URLSearchParams }) {
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <div className="mb-3 flex items-center justify-between"><div className="h3">Last 12 months (USD)</div><span className="text-xs text-faint">Gross, recurring in amber</span></div>
-          <Bars data={series.map((x) => ({ label: x.month.slice(2).replace('-', '/'), value: x.gross, value2: x.recurring }))} format={(n) => usd(n)} />
+          <Bars data={series.map((x) => ({ label: monthShort(x.month), value: x.gross, value2: x.recurring }))} format={(n) => usd(n)} />
         </Card>
         <Card>
           <div className="flex items-center justify-between"><div className="eyebrow">Milestone</div><button type="button" className="text-sm text-brand" onClick={() => setEditMs(!editMs)}>{editMs ? 'Done' : 'Change'}</button></div>

@@ -273,12 +273,15 @@ function Content() {
         <Card pad={false}>
           <ul className="divide">
             {CONTENT_TOPICS.map((t, i) => (
-              <li key={i} className="flex items-start gap-3 px-4 py-3 sm:px-5">
-                <input type="checkbox" aria-label="Published" className="mt-1 h-[18px] w-[18px] accent-[rgb(var(--brand))]" checked={done.includes(i)} onChange={(e) => toggle(i, e.target.checked)} />
-                <div className="min-w-0 flex-1">
-                  <div className={`text-[15px] ${done.includes(i) ? 'text-muted line-through decoration-faint' : ''}`}>{t.topic}</div>
-                  <div className="text-xs text-faint">Week {t.week} · {t.format}</div>
-                </div>
+              <li key={i}>
+                {/* The whole row ticks the post as published. */}
+                <label className="flex cursor-pointer items-start gap-3 px-4 py-3 sm:px-5">
+                  <input type="checkbox" aria-label={`Published: ${t.topic}`} className="mt-1 h-[18px] w-[18px] shrink-0 accent-[rgb(var(--brand))]" checked={done.includes(i)} onChange={(e) => toggle(i, e.target.checked)} />
+                  <span className="min-w-0 flex-1">
+                    <span className={`block text-[15px] ${done.includes(i) ? 'text-muted line-through decoration-faint' : ''}`}>{t.topic}</span>
+                    <span className="block text-xs text-faint">Week {t.week} · {t.format}</span>
+                  </span>
+                </label>
               </li>
             ))}
           </ul>

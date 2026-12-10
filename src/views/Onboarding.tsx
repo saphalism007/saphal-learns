@@ -32,7 +32,7 @@ export function Pills({ options, value, onChange }: { options: { id: string; lab
         return (
           <button key={o.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== o.id) : [...value, o.id])} className={`rounded-full border px-3 py-1.5 text-sm ${on ? 'border-transparent bg-brand text-brand-ink' : 'border-line bg-surface text-muted hover:bg-raised'}`}>
             {o.label}
-            {o.marked && <span className={`ml-1.5 text-[11px] ${on ? 'opacity-80' : 'text-faint'}`}>support role</span>}
+            {o.marked && <span className={`ml-1.5 text-xs ${on ? 'opacity-80' : 'text-faint'}`}>support role</span>}
           </button>
         );
       })}

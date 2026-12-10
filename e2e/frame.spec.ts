@@ -112,3 +112,53 @@ test('scroll rail: drag to move through a long screen, tap to jump, Top returns'
   await page.getByRole('button', { name: 'Back to top' }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
 });
+
+test('form sheets open on top of everything and fit the screen', async ({ page }) => {
+  // On Safari a sheet used to open under the top bar and tabs, or below the
+  // screen, because the page's fade-in held a transform. Each case opens a
+  // sheet and checks its title, first field and Save button can be tapped.
+  const cases: [string, string, string][] = [
+    ['/earnings', 'Income', 'Income received'],
+    ['/clients', 'Add lead', 'New lead'],
+    ['/card', 'Record spending', 'Card spending'],
+    ['/templates', 'Upwork proposal: bookkeeping or cleanup', 'Upwork proposal: bookkeeping or cleanup'],
+  ];
+  for (const [path, open, title] of cases) {
+    await page.goto(`./#${path}`);
+    await expect(page.locator('main h1').first()).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await page.locator('main').getByText(open, { exact: true }).first().click();
+    const dlg = page.getByRole('dialog');
+    await expect(dlg.getByText(title, { exact: true }).first()).toBeVisible();
+    // Measure once the opening slide has finished.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
+    const hits = await page.evaluate(() => {
+      const d = document.querySelector('[role=dialog]')!;
+      const panel = d.lastElementChild as HTMLElement;
+      const r = panel.getBoundingClientRect();
+      const on = (el: Element) => {
+        const b = el.getBoundingClientRect();
+        const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        return !!top && d.contains(top);
+      };
+      const heading = panel.firstElementChild!;
+      const field = panel.querySelector('input, textarea, select');
+      const buttons = [...panel.querySelectorAll('button')];
+      const last = buttons[buttons.length - 1];
+      return { inside: r.top >= -1 && r.bottom <= window.innerHeight + 1, heading: on(heading), field: field ? on(field) : true, last: on(last) };
+    });
+    expect(hits, path).toEqual({ inside: true, heading: true, field: true, last: true });
+    await page.keyboard.press('Escape');
+    await expect(dlg).toHaveCount(0);
+  }
+});
+
+test('detail screens name themselves in the top bar', async ({ page }) => {
+  const title = page.locator('header').first();
+  await page.goto('./#/learn/foundations');
+  await expect(title).toContainText('Outsourcing Fundamentals');
+  await page.goto('./#/markets/us');
+  await expect(title).toContainText('United States');
+  await page.goto('./#/lab/lab-bankrec');
+  await expect(title).toContainText('Bank reconciliation');
+});

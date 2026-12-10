@@ -173,7 +173,7 @@ function Markets() {
           <A key={m.id} to={`/markets/${m.id}`} className="card card-pad block hover:bg-raised">
             <div className="flex items-start justify-between">
               <div><div className="text-xs text-faint">#{i + 1}</div><div className="h3">{m.name}</div></div>
-              <div className="text-right"><div className="text-2xl font-semibold tabular-nums">{score}</div><div className="text-[11px] text-faint">attractiveness</div></div>
+              <div className="text-right"><div className="text-2xl font-semibold tabular-nums">{score}</div><div className="text-xs text-faint">attractiveness</div></div>
             </div>
             <p className="mt-2 line-clamp-3 text-sm text-muted">{m.reasoning}</p>
             {targets.includes(m.id) && <span className="chip chip-brand mt-3">Your target</span>}
@@ -195,8 +195,8 @@ function MarketDetail({ id }: { id: string }) {
     <Page>
       <Header backTo="/markets" title={m.name} sub={m.reasoning} actions={<button type="button" className={`btn btn-sm ${on ? '' : 'btn-primary'}`} onClick={() => setState((st) => ({ profile: { ...st.profile, targetCountries: on ? st.profile.targetCountries.filter((x) => x !== id) : [...st.profile.targetCountries, id] } }))}>{on ? 'Remove target' : 'Make a target'}</button>} />
       <Card className="mb-4">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-2">
-          {(Object.keys(FACTOR_LABELS) as (keyof MarketFactors)[]).map((k) => <div key={k} className="flex items-center justify-between text-sm"><span className="text-muted">{FACTOR_LABELS[k]}</span><Dots n={m.factors[k]} /></div>)}
+        <div className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
+          {(Object.keys(FACTOR_LABELS) as (keyof MarketFactors)[]).map((k) => <div key={k} className="flex items-center justify-between gap-3 text-sm"><span className="text-muted">{FACTOR_LABELS[k]}</span><Dots n={m.factors[k]} /></div>)}
         </div>
       </Card>
       <Card>
@@ -204,7 +204,7 @@ function MarketDetail({ id }: { id: string }) {
       </Card>
       {m.services.length > 0 && (
         <Section title="Services in demand here" className="mt-6">
-          <div className="flex flex-wrap gap-2">{m.services.map((sid) => serviceById[sid] && <A key={sid} to={`/services?id=${sid}`} className="chip chip-brand">{serviceById[sid].name}</A>)}</div>
+          <div className="flex flex-wrap gap-2">{m.services.map((sid) => serviceById[sid] && <A key={sid} to={`/services?id=${sid}`} className="chip chip-brand min-h-[32px] px-3 text-sm">{serviceById[sid].name}</A>)}</div>
         </Section>
       )}
       {m.bodies.length > 0 && (

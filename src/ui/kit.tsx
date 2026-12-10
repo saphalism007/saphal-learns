@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import * as L from 'lucide-react';
 import type { Verification } from '../types';
-import { setParent, useRoute } from '../lib/router';
+import { setParent, setScreenTitle, useRoute } from '../lib/router';
 import { renderMarkdown } from '../lib/markdown';
 import { copyText } from '../lib/export';
 import { fmtDate } from '../lib/format';
@@ -26,7 +27,7 @@ export function Page({ children, wide = false }: { children: ReactNode; wide?: b
   return <div className={`mx-auto w-full ${wide ? 'max-w-6xl' : 'max-w-4xl'} px-4 sm:px-6 lg:px-8 py-5 sm:py-8 fade-in`}>{children}</div>;
 }
 
-export function Header({ title, sub, eyebrow, backTo, actions }: { title: ReactNode; sub?: ReactNode; eyebrow?: ReactNode; backTo?: string; actions?: ReactNode }) {
+export function Header({ title, sub, eyebrow, backTo, actions, barTitle }: { title: ReactNode; sub?: ReactNode; eyebrow?: ReactNode; backTo?: string; actions?: ReactNode; barTitle?: string }) {
   // The Back button lives in the top bar of every screen; a Header only says
   // which screen is its parent, for when the screen was opened directly.
   const { path } = useRoute();
@@ -34,6 +35,12 @@ export function Header({ title, sub, eyebrow, backTo, actions }: { title: ReactN
     setParent(path, backTo);
     return () => setParent(path, undefined);
   }, [path, backTo]);
+  // The top bar names this screen: the short name given, or the title.
+  const name = barTitle ?? (typeof title === 'string' ? title : undefined);
+  useEffect(() => {
+    setScreenTitle(path, name);
+    return () => setScreenTitle(path, undefined);
+  }, [path, name]);
   return (
     <header className="mb-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -281,7 +288,7 @@ export function Score({ value, onChange, label }: { value: number; onChange: (v:
       <div className="mb-1.5 text-sm">{label}</div>
       <div className="flex gap-1.5" role="radiogroup" aria-label={label}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" role="radio" aria-checked={value === n} onClick={() => onChange(n)} className={`h-9 w-11 rounded-lg border text-sm font-medium ${value === n ? 'bg-brand text-brand-ink border-transparent' : 'border-line bg-surface text-muted hover:bg-raised'}`}>
+          <button key={n} type="button" role="radio" aria-checked={value === n} onClick={() => onChange(n)} className={`h-11 w-11 rounded-lg border text-sm font-medium ${value === n ? 'bg-brand text-brand-ink border-transparent' : 'border-line bg-surface text-muted hover:bg-raised'}`}>
             {n}
           </button>
         ))}
@@ -295,9 +302,9 @@ export function Score({ value, onChange, label }: { value: number; onChange: (v:
 export function Tabs<T extends string>({ value, onChange, tabs, className = '' }: { value: T; onChange: (v: T) => void; tabs: { value: T; label: string; count?: number }[]; className?: string }) {
   return (
     <div className={`scroll-x no-scrollbar -mx-1 mb-5 ${className}`}>
-      <div className="inline-flex gap-1 rounded-xl border border-line bg-raised p-1 mx-1" role="tablist">
+      <div className="mx-1 inline-flex max-w-[calc(100%-0.5rem)] flex-wrap gap-1 rounded-xl border border-line bg-raised p-1" role="tablist">
         {tabs.map((t) => (
-          <button key={t.value} type="button" role="tab" aria-selected={value === t.value} onClick={() => onChange(t.value)} className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${value === t.value ? 'bg-surface text-ink shadow-sm border border-line' : 'text-muted border border-transparent hover:text-ink'}`}>
+          <button key={t.value} type="button" role="tab" aria-selected={value === t.value} onClick={() => onChange(t.value)} className={`min-h-[36px] whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${value === t.value ? 'bg-surface text-ink shadow-sm border border-line' : 'text-muted border border-transparent hover:text-ink'}`}>
             {t.label}
             {t.count !== undefined && <span className="ml-1.5 text-faint tabular-nums">{t.count}</span>}
           </button>
@@ -320,7 +327,9 @@ export function Sheet({ open, onClose, title, children, footer, wide = false }: 
     };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  // Rendered at the top of the page, so nothing on the screen behind it
+  // (an animation, a sticky bar) can trap it under the top bar or tabs.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className={`relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl border border-line bg-surface shadow-xl sm:rounded-2xl ${wide ? 'sm:max-w-3xl' : 'sm:max-w-xl'} fade-in`}>
@@ -333,7 +342,8 @@ export function Sheet({ open, onClose, title, children, footer, wide = false }: 
         <div className="overflow-y-auto px-5 py-4">{children}</div>
         {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-3 safe-bottom">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -365,6 +375,12 @@ export function Toaster() {
 
 /* ---------------- Charts (plain SVG, no library) ---------------- */
 
+/** '2026-11' as 'Nov', for chart labels. */
+export function monthShort(month: string): string {
+  const [y, m] = month.split('-').map(Number);
+  return new Date(y, (m || 1) - 1, 1).toLocaleString('en', { month: 'short' });
+}
+
 export function Bars({ data, format = (n) => String(Math.round(n)), height = 140 }: { data: { label: string; value: number; value2?: number }[]; format?: (n: number) => string; height?: number }) {
   const max = Math.max(1, ...data.map((d) => Math.max(d.value, d.value2 ?? 0)));
   return (
@@ -379,9 +395,10 @@ export function Bars({ data, format = (n) => String(Math.round(n)), height = 140
         ))}
       </div>
       <div className="mt-1.5 flex gap-1.5">
-        {data.map((d) => (
-          <div key={d.label} className="flex-1 truncate text-center text-[10px] text-faint">
-            {d.label}
+        {data.map((d, i) => (
+          // Long runs label every second or third bar so each label stays whole.
+          <div key={d.label} className="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center text-xs text-faint">
+            {i % Math.ceil(data.length / 12) === 0 ? d.label : ''}
           </div>
         ))}
       </div>

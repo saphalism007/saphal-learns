@@ -13,7 +13,7 @@ No testing was done on physical devices. Everything below ran on the development
 | House style | `npm run check` | Pass |
 | Internal links (lessons, tracks, templates, intelligence ids) | `npm run links` | Pass |
 | Production build | `npm run build` | Pass |
-| Browser tests (Playwright) | `npm run e2e` | 80 of 80 pass (details below) |
+| Browser tests (Playwright) | `npm run e2e` | 90 of 90 pass (details below) |
 | Version tally | `npm run tally` | Matched (details below) |
 | Live site check | `npm run e2e:live` | Pass in Chrome and WebKit (details below) |
 
@@ -21,7 +21,7 @@ Unit tests cover: day counting and the 7 stages; fitting the plan to the chosen 
 
 ## Browser tests (Playwright)
 
-Six tests run in five projects: WebKit (the engine inside Safari) at iPhone 18 Pro Max, iPad Pro 13 and MacBook Pro 14 sizes, and Google Chrome at Samsung Galaxy A54 and MacBook Pro 14 sizes. Each runs in a fresh, empty browser profile, so no real data is read or changed.
+Eighteen tests run in five projects: WebKit (the engine inside Safari) at iPhone 18 Pro Max, iPad Pro 13 and MacBook Pro 14 sizes, and Google Chrome at Samsung Galaxy A54 and MacBook Pro 14 sizes. Each runs in a fresh, empty browser profile, so no real data is read or changed.
 
 | Test | Result in all 5 projects |
 | --- | --- |
@@ -41,8 +41,10 @@ Six tests run in five projects: WebKit (the engine inside Safari) at iPhone 18 P
 | Back returns to the previous screen at the place you left it; a screen opened from a link goes up to its parent, never out of the app | Pass |
 | Search bar: instant results, filter by kind, arrow keys and Enter, recent searches, Escape | Pass |
 | Scroll bar: drag to the bottom, tap the track to jump, Top returns (30 of 30 repeated runs) | Pass |
+| Form sheets open on top of the top bar and tabs, inside the screen, with title, first field and last button tappable | Pass |
+| Detail screens (track, country, lab) name themselves in the top bar | Pass |
 
-Result: 80 passed, 0 failed (5 live site checks skipped; they run with `npm run e2e:live`).
+Result: 90 passed, 0 failed (5 live site checks skipped; they run with `npm run e2e:live`).
 
 ## Live site
 
@@ -54,6 +56,10 @@ Result: 80 passed, 0 failed (5 live site checks skipped; they run with `npm run 
 ## The owner's iPhone
 
 On 10 December 2026 the owner sent screenshots of the five setup screens on an iPhone (installed app, version 1.2.1 or earlier). They showed three problems, fixed in 1.2.2: the start date field ran past its card, skill rows wrapped unevenly, and two chosen services were hidden. The iOS Simulator could not be used to check the fix because full Xcode is not installed on this Mac, so the date field fix was checked in WebKit at iPhone size only and needs a look on the phone.
+
+## Every screen at iPhone size (1.5.0)
+
+On 11 December 2026 every screen was opened at iPhone 18 Pro Max size in WebKit, in light and dark, 116 screens each, plus 13 form sheets and the All sections menu, and each was screenshotted and looked at. An automated pass also checked every screen for: fields that would make Safari zoom (text under 16 points), touch areas under 32 points, text under 11.5 points, content cut off, content hidden under the bottom tabs, and console errors. After the 1.5.0 fixes it reports nothing except two lines inside folded sections (not covered in use). This was not a check on the physical phone: the iOS Simulator needs full Xcode, which is not installed.
 
 ## Upgrading an old copy on a phone
 

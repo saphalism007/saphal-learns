@@ -89,9 +89,16 @@ export function ScrollRail() {
 
   useEffect(() => {
     if (!rail.current) return;
-    const ro = new ResizeObserver(() => setTrackH(rail.current?.clientHeight ?? 0));
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setTrackH(rail.current?.clientHeight ?? 0));
+    });
     ro.observe(rail.current);
-    return () => ro.disconnect();
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   }, []);
 
   // Wake on scroll, sleep a moment after it stops.

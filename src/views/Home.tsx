@@ -7,7 +7,7 @@ import { lessonById, LESSONS } from '../content/lessons';
 import { STAGES } from '../content/roadmap';
 import { PILLARS } from '../content/tracks';
 import { INTEL } from '../content/extras';
-import { Page, Card, Icon, Progress, Stat, Section, A, Bars, VBadge } from '../ui/kit';
+import { Page, Card, Icon, Progress, Stat, Section, A, Bars, VBadge, monthShort } from '../ui/kit';
 
 const KIND_ICON: Record<string, string> = { learn: 'GraduationCap', do: 'Check', connect: 'Users', earn: 'Briefcase', review: 'NotebookPen', scale: 'TrendingUp' };
 
@@ -165,7 +165,7 @@ export default function Home() {
             <div className="h3">Income, last 6 months</div>
             <span className="text-xs text-faint">USD</span>
           </div>
-          <Bars data={series.map((x) => ({ label: x.month.slice(5), value: x.gross, value2: x.recurring }))} format={(n) => usd(n)} height={96} />
+          <Bars data={series.map((x) => ({ label: monthShort(x.month), value: x.gross, value2: x.recurring }))} format={(n) => usd(n)} height={96} />
           <div className="mt-2 flex gap-3 text-xs text-faint">
             <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-brand/80" /> Gross</span>
             <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-amber" /> Recurring</span>
@@ -199,7 +199,7 @@ export default function Home() {
                 const past = prog.day > stg.to;
                 return (
                   <A key={stg.id} to={`/roadmap?stage=${stg.id}`} className={`flex-1 rounded-xl border p-2.5 ${cur ? 'border-brand bg-brand-soft' : 'border-line'} ${past ? 'opacity-70' : ''}`}>
-                    <div className="text-[11px] text-faint">Days {stg.from} to {stg.to}</div>
+                    <div className="text-xs text-faint">Days {stg.from} to {stg.to}</div>
                     <div className={`mt-0.5 text-[13px] font-medium leading-tight ${cur ? 'text-brand' : ''}`}>{stg.title}</div>
                   </A>
                 );

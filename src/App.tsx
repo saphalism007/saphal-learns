@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { useRoute, back, wentBack, savedScroll } from './lib/router';
+import { useRoute, back, wentBack, savedScroll, useScreenTitle } from './lib/router';
 import { useStore } from './lib/store';
 import { MAIN_NAV, MOBILE_NAV, PAGES, groupForPath, pageByPath, type Group } from './lib/nav';
 import { Icon, Sheet, Toaster } from './ui/kit';
@@ -158,11 +158,20 @@ function useHeightVar(name: string) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const set = () => document.documentElement.style.setProperty(name, `${el.offsetHeight}px`);
+    // Measured in the next frame: changing layout inside a ResizeObserver
+    // callback makes the browser report a resize loop.
+    let raf = 0;
+    const set = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => document.documentElement.style.setProperty(name, `${el.offsetHeight}px`));
+    };
     const ro = new ResizeObserver(set);
     ro.observe(el);
-    set();
-    return () => ro.disconnect();
+    document.documentElement.style.setProperty(name, `${el.offsetHeight}px`);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   }, [name]);
   return ref;
 }
@@ -188,7 +197,8 @@ function useWide() {
 */
 function TopBar({ path, onMenu }: { path: string; onMenu: () => void }) {
   const page = pageByPath[path];
-  const title = path === '/' ? 'Saphal Learns' : page?.title ?? groupForPath(path);
+  const named = useScreenTitle(path);
+  const title = path === '/' ? 'Saphal Learns' : page?.title ?? named ?? groupForPath(path);
   const ref = useHeightVar('--topbar-h');
   const [tucked, setTucked] = useState(false);
   useEffect(() => {
@@ -228,7 +238,7 @@ function TopBar({ path, onMenu }: { path: string; onMenu: () => void }) {
     <header ref={ref} className="no-print sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur safe-top">
       <div className="flex h-12 items-center gap-1 px-2 sm:px-4 lg:h-14 lg:gap-3 lg:px-8">
         {path === '/' ? (
-          <a href="#/" className="flex shrink-0 items-center px-1 lg:hidden" aria-label="Home">
+          <a href="#/" className="flex min-h-[44px] min-w-[44px] shrink-0 items-center px-1 lg:hidden" aria-label="Home">
             <Logo size={26} />
           </a>
         ) : (
@@ -391,11 +401,16 @@ export default function App() {
       // a moment, unless you start scrolling yourself.
       const target = savedScroll(path);
       // Keep it placed while the screen settles (fonts, lazy parts).
-      const place = () => window.scrollTo(0, target);
+      let raf = 0;
+      const place = () => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => window.scrollTo(0, target));
+      };
       const ro = new ResizeObserver(place);
       const timer = window.setTimeout(() => stop(), 1500);
       const mine = () => stop();
       stop = () => {
+        cancelAnimationFrame(raf);
         ro.disconnect();
         window.clearTimeout(timer);
         for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.removeEventListener(ev, mine);
@@ -405,10 +420,14 @@ export default function App() {
       place();
     } else window.scrollTo(0, 0);
     setMore(false);
-    const page = pageByPath[path];
-    document.title = page && path !== '/' ? `${page.title} · Saphal Learns` : 'Saphal Learns';
     return () => stop();
   }, [path]);
+
+  const named = useScreenTitle(path);
+  useEffect(() => {
+    const name = path === '/' ? undefined : pageByPath[path]?.title ?? named;
+    document.title = name ? `${name} · Saphal Learns` : 'Saphal Learns';
+  }, [path, named]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -450,7 +469,7 @@ export default function App() {
       <div className="flex min-w-0 flex-1 flex-col">
         <UpdateBar />
         <TopBar path={path} onMenu={() => setMore(true)} />
-        <main className="flex-1 pb-24 lg:pb-8" id="main">
+        <main className="flex-1 pb-[calc(var(--bottomnav-h,64px)+24px)] lg:pb-8" id="main">
           <ScreenBoundary key={path}>
             <Suspense fallback={<Loading />}>{View ? <View parts={parts} query={query} /> : <NotFound />}</Suspense>
           </ScreenBoundary>
