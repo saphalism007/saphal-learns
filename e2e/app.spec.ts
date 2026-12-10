@@ -63,3 +63,30 @@ test('dark appearance is applied and remembered', async ({ page }) => {
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
+
+test('setup screens fit the phone and show every chosen service', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Continue' }).click(); // About you
+  await page.getByRole('button', { name: 'Continue' }).click(); // Time and skills
+  // Skill rows: the five level buttons share one row width, the same on every row.
+  const widths = await page.locator('[role="group"][aria-label]').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+  expect(new Set(widths).size, `skill rows widths ${widths}`).toBe(1);
+  await page.getByRole('button', { name: 'Continue' }).click(); // Targets
+  // Every default service is visible and shown as chosen, supervised ones marked.
+  for (const name of ['Monthly bookkeeping', 'Bank reconciliation', 'Financial statement preparation', 'Audit documentation support']) {
+    await expect(page.getByRole('button', { name: new RegExp(`^${name}`) })).toHaveAttribute('aria-pressed', 'true');
+  }
+  await expect(page.getByRole('button', { name: /^Audit documentation support/ })).toContainText('support role');
+  await page.getByRole('button', { name: 'Continue' }).click(); // Start date
+  const gap = await page.locator('input[type="date"]').evaluate((input) => {
+    // The nearest bordered box around the field is the card it must stay inside.
+    let el = input.parentElement;
+    while (el && parseFloat(getComputedStyle(el).borderRightWidth) === 0) el = el.parentElement;
+    const a = input.getBoundingClientRect();
+    const b = el!.getBoundingClientRect();
+    return Math.round(b.right - a.right);
+  });
+  expect(gap, 'date field stays inside its card').toBeGreaterThanOrEqual(0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+});

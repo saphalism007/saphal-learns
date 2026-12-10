@@ -79,6 +79,22 @@ a { color: inherit; }
     @apply w-full rounded-xl border border-line bg-surface px-3 min-h-[44px] text-[16px] text-ink placeholder:text-faint;
   }
   textarea.input { @apply py-2.5 leading-relaxed; }
+  /* iOS Safari gives date and time fields a fixed native width that can run
+     past their container. Drop the native look and let them fit. */
+  input[type='date'].input,
+  input[type='time'].input {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    line-height: 44px;
+  }
+  input[type='date'].input::-webkit-date-and-time-value,
+  input[type='time'].input::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
+  }
   select.input { @apply pr-8; }
   .label { @apply block text-[13px] font-medium text-muted mb-1.5; }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-raised border border-line text-muted; }

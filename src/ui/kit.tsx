@@ -186,7 +186,7 @@ type FieldProps = { label?: string; hint?: ReactNode; className?: string };
 
 export function Field({ label, hint, className = '', children }: FieldProps & { children: ReactNode }) {
   return (
-    <label className={`block ${className}`}>
+    <label className={`block min-w-0 ${className}`}>
       {label && <span className="label">{label}</span>}
       {children}
       {hint && <span className="mt-1 block text-xs text-faint">{hint}</span>}

@@ -1,6 +1,6 @@
 # Testing report
 
-Version 1.2.1, 10 December 2026.
+Version 1.2.2, 10 December 2026.
 
 No testing was done on physical devices. Everything below ran on the development Mac. Device checks emulate screen size, pixel density and touch; they do not reproduce each device's own browser exactly.
 
@@ -13,7 +13,7 @@ No testing was done on physical devices. Everything below ran on the development
 | House style | `npm run check` | Pass |
 | Internal links (lessons, tracks, templates, intelligence ids) | `npm run links` | Pass |
 | Production build | `npm run build` | Pass |
-| Browser tests (Playwright) | `npm run e2e` | 45 of 45 pass (details below) |
+| Browser tests (Playwright) | `npm run e2e` | 50 of 50 pass (details below) |
 | Version tally | `npm run tally` | Matched (details below) |
 | Live site check | `npm run e2e:live` | Pass in Chrome and WebKit (details below) |
 
@@ -35,8 +35,9 @@ Six tests run in five projects: WebKit (the engine inside Safari) at iPhone 18 P
 | Settings, About shows version and build code, Matched with the server | Pass |
 | A newer build on the server installs at once, only once, and keeps a just saved lead | Pass |
 | An update waits while you type, keeps the text, then installs when you stop | Pass |
+| Setup screens: date field inside its card, equal skill rows, every chosen service visible | Pass |
 
-Result: 45 passed, 0 failed.
+Result: 50 passed, 0 failed.
 
 ## Live site
 
@@ -44,6 +45,10 @@ Result: 45 passed, 0 failed.
 
 - Chrome at MacBook size: passed 4 runs in a row.
 - WebKit at iPhone size: passed.
+
+## The owner's iPhone
+
+On 10 December 2026 the owner sent screenshots of the five setup screens on an iPhone (installed app, version 1.2.1 or earlier). They showed three problems, fixed in 1.2.2: the start date field ran past its card, skill rows wrapped unevenly, and two chosen services were hidden. The iOS Simulator could not be used to check the fix because full Xcode is not installed on this Mac, so the date field fix was checked in WebKit at iPhone size only and needs a look on the phone.
 
 ## Version tally and automatic update on the live site
 

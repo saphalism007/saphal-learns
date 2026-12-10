@@ -22,7 +22,9 @@ export const SKILL_LABELS: Record<string, string> = {
   marketing: 'Marketing and content',
 };
 
-export function Pills({ options, value, onChange }: { options: { id: string; label: string }[]; value: string[]; onChange: (v: string[]) => void }) {
+const SERVICE_GROUPS = [...new Set(SERVICES.map((s) => s.group))];
+
+export function Pills({ options, value, onChange }: { options: { id: string; label: string; marked?: boolean }[]; value: string[]; onChange: (v: string[]) => void }) {
   return (
     <div className="flex flex-wrap gap-2">
       {options.map((o) => {
@@ -30,6 +32,7 @@ export function Pills({ options, value, onChange }: { options: { id: string; lab
         return (
           <button key={o.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== o.id) : [...value, o.id])} className={`rounded-full border px-3 py-1.5 text-sm ${on ? 'border-transparent bg-brand text-brand-ink' : 'border-line bg-surface text-muted hover:bg-raised'}`}>
             {o.label}
+            {o.marked && <span className={`ml-1.5 text-[11px] ${on ? 'opacity-80' : 'text-faint'}`}>support role</span>}
           </button>
         );
       })}
@@ -39,12 +42,13 @@ export function Pills({ options, value, onChange }: { options: { id: string; lab
 
 function Level({ value, onChange, label }: { value: number; onChange: (n: number) => void; label: string }) {
   const names = ['None', 'Basic', 'Working', 'Strong', 'Expert'];
+  // Label above on phones and beside on wider screens, so every row looks the same.
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 py-1.5">
-      <span className="text-sm">{label}</span>
-      <div className="flex gap-1">
+    <div className={`flex flex-col gap-1.5 py-2 sm:flex-row sm:items-center sm:justify-between ${label ? '' : 'sm:justify-start'}`}>
+      {label && <span className="text-sm">{label}</span>}
+      <div className="grid grid-cols-5 gap-1 sm:flex" role="group" aria-label={label || undefined}>
         {names.map((n, i) => (
-          <button key={n} type="button" onClick={() => onChange(i)} aria-pressed={value === i} className={`rounded-md px-2 py-1 text-xs ${value === i ? 'bg-brand text-brand-ink' : 'bg-raised text-muted hover:text-ink'}`}>
+          <button key={n} type="button" onClick={() => onChange(i)} aria-pressed={value === i} className={`rounded-md px-2 py-1.5 text-xs ${value === i ? 'bg-brand text-brand-ink' : 'bg-raised text-muted hover:text-ink'}`}>
             {n}
           </button>
         ))}
@@ -102,7 +106,19 @@ export function ProfileForm({ p, set, part = 'all' }: { p: Profile; set: (patch:
           </div>
           <div>
             <div className="label">Services to offer first (three is ideal)</div>
-            <Pills options={SERVICES.filter((s) => s.restriction === 'open').slice(0, 24).map((s) => ({ id: s.id, label: s.name }))} value={p.services} onChange={(v) => set({ services: v })} />
+            <p className="mb-3 text-xs text-faint">Marked services are support work: you prepare, and a professional licensed in the client's country reviews, signs or files.</p>
+            <div className="space-y-3">
+              {SERVICE_GROUPS.map((g) => (
+                <div key={g}>
+                  <div className="mb-1.5 text-xs font-medium text-faint">{g}</div>
+                  <Pills
+                    options={SERVICES.filter((s) => s.group === g).map((s) => ({ id: s.id, label: s.name, marked: s.restriction === 'supervised' }))}
+                    value={p.services}
+                    onChange={(v) => set({ services: v })}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Num label="Monthly income goal (USD)" value={p.incomeGoalMonthly} onChange={(v) => set({ incomeGoalMonthly: v })} />

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2 (10 December 2026)
+
+Fixes from the owner's iPhone screenshots of the setup screens:
+
+- Services: all 41 are listed, grouped, and the ones that are support work for a licensed professional are marked "support role". Two default services (Financial statement preparation, Audit documentation support) were chosen but hidden, so they could not be seen or removed; 17 others were never shown.
+- Skills: every row has the label above and five equal buttons on phones, instead of some rows wrapping and some not.
+- Start date: the date field no longer runs past the card in iOS Safari.
+
 ## 1.2.1 (10 December 2026)
 
 - The version badge stays on one line.
