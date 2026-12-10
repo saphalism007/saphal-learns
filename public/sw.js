@@ -1,0 +1,80 @@
+/*
+  Saphal Learns service worker.
+
+  Opens the app from cache with no network wait, works offline, and never
+  serves a stale build silently: the update check compares the running
+  version with version.json, and Update now tells this worker to step aside.
+  Runtime caching only, so a deploy can never leave a half updated cache.
+*/
+const VERSION = 'saphal-learns-v1';
+const SHELL = VERSION + '-shell';
+const ASSETS = VERSION + '-assets';
+const KEEP = [SHELL, ASSETS];
+const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './apple-touch-icon.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE).catch(() => undefined)));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      // Only this app's caches: other apps on the same origin keep theirs.
+      await Promise.all(names.filter((n) => n.startsWith('saphal-learns-') && !KEEP.includes(n)).map((n) => caches.delete(n)));
+      await self.clients.claim();
+    })(),
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data && event.data.type === 'PRECACHE' && Array.isArray(event.data.urls)) {
+    event.waitUntil(caches.open(ASSETS).then((c) => Promise.all(event.data.urls.map((u) => c.add(u).catch(() => undefined)))));
+  }
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (!url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
+
+  if (url.pathname.endsWith('/version.json')) {
+    event.respondWith(fetch(req, { cache: 'no-store' }).catch(() => new Response('{}', { headers: { 'content-type': 'application/json' } })));
+    return;
+  }
+
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(SHELL);
+        const cached = await cache.match('./index.html');
+        const network = fetch(req)
+          .then((res) => {
+            if (res.ok) cache.put('./index.html', res.clone());
+            return res;
+          })
+          .catch(() => undefined);
+        return cached || (await network) || new Response('Offline', { status: 503 });
+      })(),
+    );
+    return;
+  }
+
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(ASSETS);
+      const cached = await cache.match(req);
+      const network = fetch(req)
+        .then((res) => {
+          if (res.ok && res.type === 'basic') cache.put(req, res.clone());
+          return res;
+        })
+        .catch(() => undefined);
+      // Hashed assets never change, so the cached copy is always right.
+      return cached || (await network) || new Response('', { status: 504 });
+    })(),
+  );
+});

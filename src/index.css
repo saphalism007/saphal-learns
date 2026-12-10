@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Palette, written twice on purpose: light and dark are both designed, never
+  faked with a filter. Pine for the brand, amber for growth, warm paper for
+  the page. No purple, no neon, no gradient text.
+*/
+:root,
+:root[data-theme='light'] {
+  --bg: 246 244 238;
+  --surface: 255 255 255;
+  --raised: 250 249 245;
+  --line: 226 222 211;
+  --ink: 22 31 29;
+  --muted: 88 99 95;
+  --faint: 128 137 133;
+  --brand: 15 58 51;
+  --brand-ink: 255 255 255;
+  --brand-soft: 225 237 232;
+  --amber: 160 104 14;
+  --amber-soft: 250 238 212;
+  --good: 31 112 64;
+  --warn: 160 104 14;
+  --bad: 176 48 40;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: 10 19 17;
+  --surface: 17 29 26;
+  --raised: 23 38 34;
+  --line: 38 56 51;
+  --ink: 236 233 224;
+  --muted: 166 175 170;
+  --faint: 120 131 126;
+  --brand: 98 182 156;
+  --brand-ink: 6 20 17;
+  --brand-soft: 24 54 47;
+  --amber: 226 168 62;
+  --amber-soft: 56 42 16;
+  --good: 98 192 132;
+  --warn: 226 168 62;
+  --bad: 238 112 102;
+  color-scheme: dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  font-size: 16px;
+  line-height: 1.55;
+  overscroll-behavior-y: none;
+}
+::selection { background: rgb(var(--amber) / 0.25); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 2px; border-radius: 6px; }
+
+@layer components {
+  .card { @apply bg-surface border border-line rounded-2xl; }
+  .card-pad { @apply p-4 sm:p-5; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 min-h-[44px] text-[15px] font-medium
+      border border-line bg-surface text-ink transition-colors select-none whitespace-nowrap;
+  }
+  .btn:hover { background: rgb(var(--raised)); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { @apply opacity-50 pointer-events-none; }
+  .btn-primary { @apply bg-brand text-brand-ink border-transparent; }
+  .btn-primary:hover { background: rgb(var(--brand) / 0.9); }
+  .btn-ghost { @apply bg-transparent border-transparent; }
+  .btn-sm { @apply min-h-[36px] px-3 text-sm rounded-lg; }
+  .btn-danger { color: rgb(var(--bad)); }
+  .input {
+    @apply w-full rounded-xl border border-line bg-surface px-3 min-h-[44px] text-[16px] text-ink placeholder:text-faint;
+  }
+  textarea.input { @apply py-2.5 leading-relaxed; }
+  select.input { @apply pr-8; }
+  .label { @apply block text-[13px] font-medium text-muted mb-1.5; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-raised border border-line text-muted; }
+  .chip-brand { @apply bg-brand-soft text-brand border-transparent; }
+  .chip-amber { @apply bg-amber-soft text-amber border-transparent; }
+  .h1 { @apply font-display text-[26px] sm:text-[30px] leading-tight font-semibold tracking-tight; }
+  .h2 { @apply text-[18px] font-semibold tracking-tight; }
+  .h3 { @apply text-[15px] font-semibold; }
+  .sub { @apply text-muted text-[15px]; }
+  .eyebrow { @apply text-[12px] uppercase tracking-[0.08em] font-semibold text-faint; }
+  .divide > * + * { border-top: 1px solid rgb(var(--line)); }
+  .tap { @apply min-h-[44px]; }
+}
+
+/* Long form lesson text. */
+.prose { max-width: 70ch; font-size: 16px; line-height: 1.7; }
+.prose h2 { @apply text-[19px] font-semibold mt-8 mb-3 tracking-tight; }
+.prose h3 { @apply text-[16px] font-semibold mt-6 mb-2; }
+.prose p { @apply my-3; }
+.prose ul, .prose ol { @apply my-3 pl-6; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li { @apply my-1.5; }
+.prose li::marker { color: rgb(var(--faint)); }
+.prose a { color: rgb(var(--brand)); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.prose strong { font-weight: 600; }
+.prose code { @apply font-mono text-[14px] bg-raised border border-line rounded px-1; }
+.prose blockquote { @apply my-4 pl-4 border-l-2 text-muted; border-color: rgb(var(--amber)); }
+.prose table { @apply my-4 w-full text-[14px] border-collapse; display: block; overflow-x: auto; }
+.prose th { @apply text-left font-semibold p-2 border-b border-line whitespace-nowrap; }
+.prose td { @apply p-2 border-b border-line align-top; }
+.prose hr { @apply my-6 border-line; }
+
+.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.fade-in { animation: fade-in 160ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; color: black; }
+  .card { border: none; }
+}
