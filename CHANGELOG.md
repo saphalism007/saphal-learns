@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 (10 December 2026)
+
+- The version badge stays on one line.
+- First release delivered by the new automatic update, tested on the live site with a copy of the app left open.
+
 ## 1.2.0 (10 December 2026)
 
 - Version tally: the app shows its version and build code (the git commit) at the foot of the sidebar, in the More sheet and in Settings, About, beside the version on the server, with Matched or Not matched.

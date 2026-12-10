@@ -232,8 +232,8 @@ function VersionBadge({ className = '' }: { className?: string }) {
   return (
     <a href="#/settings?tab=about" className={`flex items-center gap-2 text-[12px] text-faint hover:text-ink ${className}`} aria-label={`Version ${versionLabel(u.running, u.runningBuild)}${note ? `, ${note}` : ''}`}>
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden />
-      <span className="tabular-nums">Version {versionLabel(u.running, u.runningBuild)}</span>
-      {note && <span className="ml-auto">{note}</span>}
+      <span className="min-w-0 truncate whitespace-nowrap tabular-nums">Version {versionLabel(u.running, u.runningBuild)}</span>
+      {note && <span className="ml-auto shrink-0 whitespace-nowrap">{note}</span>}
     </a>
   );
 }
