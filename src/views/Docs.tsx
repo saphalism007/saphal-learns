@@ -12,7 +12,7 @@ import { Page, Header, Card, Icon, Sheet, Text, Num, Area, Select, Empty, A, toa
 
 /** Fills {{tokens}} from the profile. Anything in [square brackets] is left for you to write. */
 export function fillTokens(body: string, p: Profile): string {
-  const map: Record<string, string> = { name: p.name, title: p.title, firm: p.firm, city: p.city, country: p.country, qualifications: p.qualifications, website: p.website, email: p.email, linkedin: p.linkedin, years: String(p.yearsExperience) };
+  const map: Record<string, string> = { name: p.name, title: p.title, firm: p.firm, city: p.city, country: p.country, qualifications: p.qualifications, website: p.website, email: p.email, linkedin: p.linkedin, phone: p.phone, languages: p.languages, summary: p.summary, years: String(p.yearsExperience) };
   return body.replace(/\{\{(\w+)\}\}/g, (m, k: string) => map[k] ?? m);
 }
 
@@ -79,7 +79,7 @@ ${fee}${i.pilot ? '\n\nTo start, I suggest a paid pilot on a small part of the w
 
 ${i.terms ? `Payment terms: ${i.terms}` : 'Payment terms: [e.g. 50% on acceptance, 50% on delivery, or monthly in advance]'}
 
-## How I work
+${p.summary ? `## About me\n\n${p.summary}\n\n` : ''}## How I work
 
 - I work in your systems with access you grant and can remove at any time.
 - Every file is reconciled to source documents and reviewed before delivery.
@@ -91,7 +91,7 @@ ${i.terms ? `Payment terms: ${i.terms}` : 'Payment terms: [e.g. 50% on acceptanc
 Reply to confirm, and I will send a short engagement letter and a document request list.
 
 ${p.name}
-${p.firm}${p.email ? `\n${p.email}` : ''}${p.website ? `\n${p.website}` : ''}
+${p.firm}${p.email ? `\n${p.email}` : ''}${p.phone ? `\n${p.phone}` : ''}${p.website ? `\n${p.website}` : ''}
 `;
 }
 

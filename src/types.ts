@@ -86,6 +86,10 @@ export type Profile = {
   email: string;
   website: string;
   linkedin: string;
+  phone: string;
+  languages: string;
+  /** Short professional summary used in proposals and profile drafts. */
+  summary: string;
   qualifications: string;
   yearsExperience: number;
   staff: number;
@@ -304,6 +308,8 @@ export type CardFlash = { ease: number; interval: number; due: string; reps: num
 
 export type State = {
   schema: 1;
+  /** 1 once the built-in owner details have been applied to stored data. */
+  ownerSeed?: number;
   profile: Profile;
   prefs: Prefs;
   lessons: Record<string, { done: boolean; at: string; score?: number }>;

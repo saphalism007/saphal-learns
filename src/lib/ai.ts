@@ -25,6 +25,7 @@ export function contextSummary(s: State, extra: Record<string, string | number> 
   const lines = [
     `Owner: ${p.title}, ${p.yearsExperience} years experience, firm of ${p.staff} staff, based in ${p.city}, ${p.country}.`,
     `Qualifications: ${p.qualifications}.`,
+    ...(p.summary ? [`Background: ${p.summary}`] : []),
     `Available time: about ${p.hoursPerDay} hours a day. English confidence ${p.english} of 5.`,
     `Target countries: ${p.targetCountries.join(', ')}. Services: ${p.services.join(', ')}.`,
     `Monthly income goal: USD ${p.incomeGoalMonthly}.`,

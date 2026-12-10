@@ -186,3 +186,28 @@ describe('text safety', () => {
     expect(fillTokens('{{firm}} in {{city}} {{unknown}}', p)).toBe(`${p.firm} in ${p.city} {{unknown}}`);
   });
 });
+
+describe('built-in owner details', () => {
+  it('fill empty fields once and never overwrite what was typed', async () => {
+    const { migrate, defaultState } = await import('../src/lib/store');
+    const { OWNER } = await import('../src/content/owner');
+    const fresh = defaultState();
+    expect(fresh.profile.email).toBe(OWNER.email);
+    expect(fresh.profile.yearsExperience).toBe(8);
+
+    const old = { profile: { ...fresh.profile, email: '', website: '', linkedin: '', phone: undefined, summary: undefined, city: 'Lalitpur', yearsExperience: 5, staff: 4 } };
+    delete (old as { ownerSeed?: number }).ownerSeed;
+    const m = migrate(old);
+    expect(m.profile.email).toBe(OWNER.email);
+    expect(m.profile.linkedin).toBe(OWNER.linkedin);
+    expect(m.profile.phone).toBe(OWNER.phone);
+    expect(m.profile.city).toBe('Lalitpur');
+    expect(m.profile.yearsExperience).toBe(8);
+    expect(m.profile.staff).toBe(4);
+    expect(m.ownerSeed).toBe(1);
+
+    // After the one-time fill, a field cleared on purpose stays cleared.
+    const cleared = migrate({ ...m, profile: { ...m.profile, phone: '' } });
+    expect(cleared.profile.phone).toBe('');
+  });
+});

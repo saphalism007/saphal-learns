@@ -1,7 +1,7 @@
 {
   "name": "saphal-learns",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.1.0",
   "type": "module",
   "description": "Saphal Learns: Learn. Connect. Earn. Scale. The international practice development system for Saphal & Associates, Chartered Accountants.",
   "scripts": {

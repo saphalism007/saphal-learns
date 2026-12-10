@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 (10 December 2026)
+
+- Your professional details are now built into the app (src/content/owner.ts): name, title, firm, qualifications, city, experience, staff, email, website, LinkedIn, phone, languages and a short professional summary, taken from your entries, casaphalmaharjan.com.np and Saphal Hub's firm settings.
+- New profile fields: phone or WhatsApp, languages, professional summary. Templates can use {{phone}}, {{languages}} and {{summary}}; proposals gain an About me section and a phone line.
+- Existing installs: empty profile fields are filled once from the built-in details. Anything you typed is kept.
+
 ## 1.0.2 (10 December 2026)
 
 - Offline: the service worker now stores every screen while it installs, so the app works offline right after the first visit. Found by the live site test.

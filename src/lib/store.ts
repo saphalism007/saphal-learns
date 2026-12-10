@@ -1,4 +1,5 @@
 import { useRef, useSyncExternalStore } from 'react';
+import { OWNER, OWNER_TEXT_FIELDS } from '../content/owner';
 import type { CardCategory, State } from '../types';
 import { todayISO } from './format';
 
@@ -28,18 +29,22 @@ export function defaultState(): State {
   const now = new Date().toISOString();
   return {
     schema: 1,
+    ownerSeed: 1,
     profile: {
-      name: 'Saphal Maharjan',
-      title: 'Chartered Accountant, Proprietor',
-      firm: 'Saphal & Associates, Chartered Accountants',
-      city: 'Kathmandu',
-      country: 'Nepal',
-      email: '',
-      website: '',
-      linkedin: '',
-      qualifications: 'Chartered Accountant, qualified through ICAI (India) and ICAN (Nepal)',
-      yearsExperience: 5,
-      staff: 2,
+      name: OWNER.name,
+      title: OWNER.title,
+      firm: OWNER.firm,
+      city: OWNER.city,
+      country: OWNER.country,
+      email: OWNER.email,
+      website: OWNER.website,
+      linkedin: OWNER.linkedin,
+      phone: OWNER.phone,
+      languages: OWNER.languages,
+      summary: OWNER.summary,
+      qualifications: OWNER.qualifications,
+      yearsExperience: OWNER.yearsExperience,
+      staff: OWNER.staff,
       hoursPerDay: 1,
       english: 3,
       skills: { excel: 2, qbo: 0, xero: 0, ifrs: 2, audit: 3, tax: 2, reporting: 3, modelling: 1, powerbi: 0, freelancing: 0, networking: 1, marketing: 0 },
@@ -99,11 +104,20 @@ export function migrate(raw: unknown): State {
   const base = defaultState();
   if (!raw || typeof raw !== 'object') return base;
   const r = raw as Partial<State>;
+  const profile = { ...base.profile, ...(r.profile ?? {}), skills: { ...base.profile.skills, ...(r.profile?.skills ?? {}) } };
+  if (!r.ownerSeed) {
+    // One time: fill the built-in owner details into fields left empty, and
+    // replace the old placeholder numbers. Anything typed in stays as it is.
+    for (const k of OWNER_TEXT_FIELDS) if (!String(profile[k] ?? '').trim()) profile[k] = OWNER[k];
+    if (profile.yearsExperience === 5) profile.yearsExperience = OWNER.yearsExperience;
+    if (profile.staff === 2) profile.staff = OWNER.staff;
+  }
   return {
     ...base,
     ...r,
     schema: 1,
-    profile: { ...base.profile, ...(r.profile ?? {}), skills: { ...base.profile.skills, ...(r.profile?.skills ?? {}) } },
+    ownerSeed: 1,
+    profile,
     prefs: { ...base.prefs, ...(r.prefs ?? {}) },
   };
 }

@@ -70,6 +70,9 @@ export function ProfileForm({ p, set, part = 'all' }: { p: Profile; set: (patch:
           <Text label="Professional email" type="email" value={p.email} onChange={(v) => set({ email: v })} />
           <Text label="Website" value={p.website} onChange={(v) => set({ website: v })} placeholder="https://" />
           <Text label="LinkedIn profile URL" value={p.linkedin} onChange={(v) => set({ linkedin: v })} className="sm:col-span-2" placeholder="https://www.linkedin.com/in/" />
+          <Text label="Phone or WhatsApp" type="tel" value={p.phone} onChange={(v) => set({ phone: v })} />
+          <Text label="Languages" value={p.languages} onChange={(v) => set({ languages: v })} />
+          <Area label="Professional summary" value={p.summary} onChange={(v) => set({ summary: v })} rows={5} className="sm:col-span-2" hint="Used in proposals and profile drafts. Facts only: no claims you cannot show." />
         </div>
       )}
       {show('time') && (

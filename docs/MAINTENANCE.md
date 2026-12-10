@@ -27,6 +27,7 @@ Installed copies see the new version the next time they open (or within 30 minut
 
 Review these every three months, and whenever a rule changes:
 
+- `src/content/owner.ts`: your built-in professional details (name, firm, contact, summary). Public details only; this repository is public. Changes reach new devices and empty fields; what you typed in Settings always wins.
 - `src/content/extras.ts`: business intelligence items and their verified date.
 - Compliance centre (`src/views/Business.tsx`): NRB card limits, income tax and VAT notes.
 - `src/content/resources.ts`: links and costs. Run `npm run links -- --external` to find dead links. A 403 or 429 usually means the site blocks automated checks; open those by hand.
