@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f3a33" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Saphal Learns</title>
+    <meta name="description" content="Learn. Connect. Earn. Scale. Your journey to global professional success." />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="./favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152.png" />
+    <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Saphal Learns" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('saphal-learns.theme') || 'system';
+          var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      /* Splash shown until the bundle mounts, so the first frame is never blank. */
+      #boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f6f4ee;font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;color:#0f3a33}
+      [data-theme=dark] #boot{background:#0b1513;color:#efe6d2}
+      #boot img{width:72px;height:72px;border-radius:17px}
+    </style>
+    <script type="module" crossorigin src="./assets/index-B9XWJjOR.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/vendor-react-CrowJ5J7.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-icons-CEMwlGwf.js">
+    <link rel="modulepreload" crossorigin href="./assets/content-data-Drw_8V-n.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-2hRmsY7a.css">
+  </head>
+  <body>
+    <div id="root"><div id="boot"><img src="./icon-192.png" alt="" />Saphal Learns</div></div>
+    <noscript>Saphal Learns needs JavaScript turned on.</noscript>
+  </body>
+</html>

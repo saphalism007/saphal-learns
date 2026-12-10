@@ -1,0 +1,26 @@
+{
+  "name": "Saphal Learns",
+  "short_name": "Saphal Learns",
+  "description": "Learn. Connect. Earn. Scale. International practice development for Saphal & Associates, Chartered Accountants.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0f3a33",
+  "theme_color": "#0f3a33",
+  "categories": ["education", "business", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "What should I do today", "url": "./#/today", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Client pipeline", "url": "./#/clients", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Earnings", "url": "./#/earnings", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

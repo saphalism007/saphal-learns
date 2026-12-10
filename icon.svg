@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Saphal Learns">
+  <rect width="512" height="512" rx="114" fill="#0f3a33"/>
+  <g fill="none" stroke="#efe6d2" stroke-linecap="round">
+    <circle cx="256" cy="256" r="148" stroke-width="16"/>
+    <ellipse cx="256" cy="256" rx="62" ry="148" stroke-width="10" opacity=".55"/>
+    <path d="M108 256h296" stroke-width="10" opacity=".55"/>
+  </g>
+  <path d="M140 352 222 286l46 34 104-118" fill="none" stroke="#e0a63a" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="372" cy="202" r="26" fill="#e0a63a"/>
+</svg>
